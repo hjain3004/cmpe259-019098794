@@ -28,9 +28,8 @@ python -m venv .venv
 source .venv/bin/activate
 pip install -e "project/code[dev,claude,demo]"
 pip install pillow
-# Optional C5, C6 and C7 dependencies, respectively:
+# Optional C5 and C7 dependencies, respectively:
 pip install -e "project/code[rag]"
-pip install -e "project/code[graph]"
 pip install -e "project/code[agents]"
 # Optional OpenAI-compatible local-model client:
 pip install -e "project/code[local]"
@@ -130,7 +129,6 @@ The main comparisons use `claude-haiku-5-5`. Model, prompt version and scoring p
 | C3 | Seven tools over extracted records |
 | C4 | Same tools over checked records; payment matching still applies, so this is not an empirical accuracy ceiling |
 | C5 | LangChain hybrid RAG: BM25 and MiniLM embeddings in Chroma, reciprocal-rank fusion and cross-encoder reranking |
-| C6 | LangGraph workflow with entity checks, answer verification and one retry |
 | C7 | Experimental LangChain `create_agent` with structured output inside LangGraph, per-conversation checkpoint memory and interrupt-based demo clarification |
 
 ## Evaluation and results
@@ -166,15 +164,18 @@ C5 retrieves more relevant documents than BM25 alone here, but this does not tra
 
 ### December 8: C7 development comparisons
 
-Same model and `answer_system_v3`. Sources: café C3 [`20261208-091052-cafe_01-claude-haiku-5-5`](evaluation/results/20261208-091052-cafe_01-claude-haiku-5-5/log.jsonl), café C7 [`20261208-095405-cafe_01-claude-haiku-5-5`](evaluation/results/20261208-095405-cafe_01-claude-haiku-5-5/summary.md), plumbing [`20261208-100243-plumbing_01-claude-haiku-5-5`](evaluation/results/20261208-100243-plumbing_01-claude-haiku-5-5/summary.md), and landscaping [`20261208-100948-landscaping_01-claude-haiku-5-5`](evaluation/results/20261208-100948-landscaping_01-claude-haiku-5-5/summary.md). C7 rows in the earlier café folder are superseded and excluded.
+Same model and `answer_system_v3`. Sources: café C3 [`20261208-091052-cafe_01-claude-haiku-5-5`](evaluation/results/20261208-091052-cafe_01-claude-haiku-5-5/log.jsonl), café C7 [`20261208-095405-cafe_01-claude-haiku-5-5`](evaluation/results/20261208-095405-cafe_01-claude-haiku-5-5/log.jsonl), plumbing [`20261208-100243-plumbing_01-claude-haiku-5-5`](evaluation/results/20261208-100243-plumbing_01-claude-haiku-5-5/log.jsonl), and landscaping [`20261208-100948-landscaping_01-claude-haiku-5-5`](evaluation/results/20261208-100948-landscaping_01-claude-haiku-5-5/log.jsonl). C7 rows in the earlier café folder are superseded and excluded.
 
-| Development business | C3 turn success | C7 turn success | Exact McNemar p |
-| --- | --- | --- | --- |
-| Café | 22/28 (78.6%) | 24/28 (85.7%) | 0.625 (0.63 rounded) |
-| Plumbing | 29/40 (72.5%) | 33/40 (82.5%) | 0.21875 |
-| Landscaping (now development) | 26/40 (65.0%) | 29/40 (72.5%) | 0.453125 |
+| Development business | C3 turn success | C7 turn success |
+| --- | --- | --- |
+| Café | 22/28 (78.6%) | 24/28 (85.7%) |
+| Plumbing | 29/40 (72.5%) | 33/40 (82.5%) |
+| Landscaping (now development) | 26/40 (65.0%) | 29/40 (72.5%) |
+| Descriptive total | 77/108 (71.3%) | 86/108 (79.6%) |
 
-Café has only four discordant turns: three favor C7 and one favors C3. Plumbing has five favoring C7 and one favoring C3; landscaping has five favoring C7 and two favoring C3. These descriptive development gains do not establish a reliable accuracy improvement. Statistics use paired scored rows, excluding setup turns. The landscaping run completed during this update and is included as development evidence.
+Counts were confirmed from the paired scored `log.jsonl` rows, excluding setup turns. The three businesses share similar conversations, and C7's routing rules were tuned on them. The total summarizes development performance; it is not an independent test or a statistical-significance claim. The held-out comparison on the frozen `data/test/pottery_01` set is still to come.
+
+**Repeated clarification failure:** C7 fails Q19's “How much do I owe them?” turn in all three businesses; it should ask which vendor is meant. Café and plumbing return an all-vendor total instead. Landscaping attempts `CLARIFY`, but the reply fails the contract's single-question requirement. C3 passes this turn in all three runs. Memory and routing therefore do not yet ensure correct handling of an ambiguous reference.
 
 ### Exploratory Qwen run
 
@@ -202,7 +203,6 @@ Non-existent invoice/vendor probes (December 6). Sources: [`172336 café`](evalu
 | C1 | 13/16 | 15/16 |
 | C3 | 15/16 | 15/16 |
 | C5 | 13/16 | 14/16 |
-| C6 | 16/16 | 16/16 |
 
 The reports' separate fabrication flags use a surface-form heuristic that can flag true statements. Probe pass rates and fabrication flags are different measures; neither is a human-adjudicated hallucination rate.
 
@@ -220,4 +220,4 @@ The peer-testing kit is prepared, but [`peer_testing/summary.md`](evaluation/res
 
 ## Future improvements
 
-Freeze the final system and evaluate all configurations once on the untouched `pottery_01` holdout, keeping results separate from development. Run Qwen with C7 on Colab, archive outputs and separate contract failures from reasoning failures. Improve follow-up clarification, payment ambiguity handling and small-model tool reliability. Complete human review and peer testing, reconcile the final report/README, and record the final demo with a limitation case. Longer-term work includes OCR, permissioned email/WhatsApp ingestion, sender verification and independent real invoice–payment evaluation.
+Freeze the final system and evaluate C0, C1, C2, C3, C4, C5 and C7 once on the untouched `pottery_01` holdout, keeping results separate from development. Run Qwen with C7 on Colab, archive outputs and separate contract failures from reasoning failures. Improve follow-up clarification, payment ambiguity handling and small-model tool reliability. Complete human review and peer testing, reconcile the final report/README, and record the final demo with a limitation case. Longer-term work includes OCR, permissioned email/WhatsApp ingestion, sender verification and independent real invoice–payment evaluation.
