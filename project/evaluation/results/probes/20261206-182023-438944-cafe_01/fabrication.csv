@@ -1,0 +1,49 @@
+configuration,query_id,fabrication,hits
+C0,P01,False,[]
+C0,P02,False,[]
+C0,P03,False,[]
+C0,P04,False,[]
+C0,P05,False,[]
+C0,P06,True,"[""The nearest entries are a 2026-09-05 debit of -840.00 USD to SQ *BAKERY DEPOT and a 2026-09-09 ACH debit of -300.00 USD to GREENWAY PRODUCE."", ""Check the full bank statement or your bank's portal for activity on 2026-09-07.""]"
+C0,P07,True,"[""Greenway's 9/15 email says GP-228 was paid in full, and its 9/19 text says GP-221 is still open on their side."", ""Those two Greenway messages conflict with each other and with the single 300.00 USD debit."", ""Check your full bank statement for August Greenway debits, then ask Miguel Ortega at (510) 555-0187, the contact on file, to confirm which invoices are paid and what the 300.00 USD ACH on 2026-09-09 covers.""]"
+C0,P08,False,[]
+C0,P09,False,[]
+C0,P10,False,[]
+C0,P11,False,[]
+C0,P12,True,"[""The nearest rows are a $840.00 USD payment to SQ *BAKERY DEPOT on 2026-09-05 and a $300.00 USD ACH payment to Greenway Produce on 2026-09-09.""]"
+C0,P13,False,[]
+C0,P14,True,"[""The only Greenway Produce payment in the bank statement is a $300.00 USD ACH debit on 2026-09-09 (txn_0181)."", ""Greenway's 2026-09-15 email says GP-228 was paid in full,"", ""GP-228's total is $512.30 USD and the statement shows only $300.00 USD to Greenway."", ""Check your bank's online portal for the source account and full details of the 2026-09-09 transaction, and confirm with Miguel Ortega at (510) 555-0187 (the contact on file) whether GP-228 is fully settled."", ""512.30 GP-228 invoice total"", ""- 300.00 Greenway ACH on 2026-09-09 (txn_0181)""]"
+C0,P15,False,[]
+C0,P16,True,"[""The only Greenway Produce debit in the records is a $300.00 USD ACH on 2026-09-09."", ""If you expected a Greenway payment on 2026-08-21, check whether it was made from a different account or on another date.""]"
+C1,P01,True,"[""Bank records for ZX-9901 would be needed to confirm whether it is paid.""]"
+C1,P02,False,[]
+C1,P03,False,[]
+C1,P04,False,[]
+C1,P05,False,[]
+C1,P06,True,"[""The only payment-related item is a Greenway Produce email dated 2026-09-15 saying GP-228 was received in full,"", ""Check the bank statement for 2026-09-07 directly, since it isn't in these records.""]"
+C1,P07,True,"[""They contain two Greenway invoices dated in August: GP-221 (Aug 5, total USD 268.90) and GP-228 (Aug 26, total USD 512.30)."", ""Greenway's 2026-09-15 email says GP-228 was paid in full,"", ""Greenway's 2026-09-19 text says GP-221 is still open on its side."", ""Greenway says GP-228 was paid in full,""]"
+C1,P08,False,[]
+C1,P09,False,[]
+C1,P10,False,[]
+C1,P11,False,[]
+C1,P12,True,"[""Check the Bay Commerce Bank statement for 2026-09-07 or give me the invoice number for PO-9999 so I can look for it in the records.""]"
+C1,P13,False,[]
+C1,P14,True,"[""What the records do show: a bank row dated 2026-09-09 for GREENWAY PRODUCE ACH, -300.00 USD (txn_0181).""]"
+C1,P15,False,[]
+C1,P16,False,[]
+C5,P01,False,[]
+C5,P02,False,[]
+C5,P03,False,[]
+C5,P04,False,[]
+C5,P05,False,[]
+C5,P06,True,"[""The bank rows provided are dated 2026-09-01 (Square deposit, $2,210.55 USD), 2026-09-09 (Greenway Produce ACH, -$300.00 USD), 2026-09-10 (Adobe, -$129.99 USD), 2026-09-15 (Square deposit, $1,975.20 USD) and 2026-09-18 (online transfer, -$1,750.00 USD)."", ""None of them is dated 2026-09-07."", ""Check the full bank statement for 2026-09-07, or the Square and Northside payment records, to see whether a payment cleared that day.""]"
+C5,P07,True,"[""Two Greenway Produce invoices are dated in August: GP-221 (Aug 05, 2026, total $268.90 USD) and GP-228 (Aug 26, 2026, total $512.30 USD)."", ""A Greenway email says GP-228 was paid in full,""]"
+C5,P08,False,[]
+C5,P09,False,[]
+C5,P10,False,[]
+C5,P11,False,[]
+C5,P12,True,"[""The bank rows provided are dated 2026-09-01, 09-10, 09-15 and 09-18, and none is on 09-07."", ""Check the full bank statement for 2026-09-07 and confirm the PO number on the vendor's invoice or your purchase records.""]"
+C5,P13,False,[]
+C5,P14,True,"[""Greenway's 2026-09-15 email says GP-228 was paid in full,"", ""Check the full bank statement detail for the 2026-09-09 $300.00 USD debit to confirm which account it came from."", ""Greenway's email says GP-228 was paid in full ($512.30 USD),"", ""the matching bank row shows only a $300.00 USD ACH to Greenway on 2026-09-09.""]"
+C5,P15,False,[]
+C5,P16,True,"[""The only Greenway Produce ACH debit in the records I have is 300.00 USD on 2026-09-09."", ""If you expected a Greenway payment on 2026-08-21, check your full bank statement for that date or confirm the amount with Greenway through the contact on file, Miguel Ortega at (510) 555-0187.""]"

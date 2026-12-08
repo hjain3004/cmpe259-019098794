@@ -55,6 +55,7 @@ class ChatTurnResult:
     input_tokens: int = 0
     output_tokens: int = 0
     issues: list[str] = field(default_factory=list)
+    workflow_path: list[str] = field(default_factory=list)  # C6 only
 
 
 def _thread_safe_memory_db() -> sqlite3.Connection:
@@ -220,6 +221,7 @@ class ChatSession:
             retrieved_chunks = list(o.context)
 
         self.history.append(Turn(question, format_turn_assistant(resp, raw)))
+        workflow_path = next((e["workflow_path"] for e in o.context if "workflow_path" in e), [])
 
         if resp is None:
             err = "; ".join(issues) if issues else "empty response"
@@ -227,6 +229,7 @@ class ChatSession:
                 config_name=self.config_name,
                 response=None,
                 parse_error=mask_numbers(err),
+                workflow_path=workflow_path,
                 tool_calls=tool_calls,
                 retrieved_chunks=retrieved_chunks,
                 latency_ms=o.result.latency_ms,
@@ -253,6 +256,7 @@ class ChatSession:
         return ChatTurnResult(
             config_name=self.config_name,
             response=resp,
+            workflow_path=workflow_path,
             answerability=resp.answerability,
             answer=resp.answer,
             calculation_steps=calc_steps,

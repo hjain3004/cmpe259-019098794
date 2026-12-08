@@ -1,0 +1,26 @@
+{
+  "doc_id": "cn_CN-0647",
+  "fields": {
+    "vendor_name": {
+      "text": "Redshale Clay & Ceramic Supply",
+      "page": 1
+    },
+    "credit_id": {
+      "text": "CN-0647",
+      "page": 1
+    },
+    "issue_date": {
+      "text": "09/08/2026",
+      "page": 1
+    },
+    "invoice_ref": {
+      "text": "RC-3112",
+      "page": 1
+    },
+    "total": {
+      "text": "$92.00",
+      "page": 1
+    }
+  },
+  "lines": []
+}

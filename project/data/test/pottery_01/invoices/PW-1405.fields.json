@@ -1,0 +1,47 @@
+{
+  "doc_id": "inv_PW-1405",
+  "fields": {
+    "vendor_name": {
+      "text": "Parcelwright Packaging Co.",
+      "page": 1
+    },
+    "invoice_number": {
+      "text": "PW-1405",
+      "page": 1
+    },
+    "issue_date": {
+      "text": "Jul 29, 2026",
+      "page": 1
+    },
+    "payment_terms": {
+      "text": "Net 30",
+      "page": 1
+    },
+    "total": {
+      "text": "$318.60",
+      "page": 1
+    },
+    "remit_bank_name": {
+      "text": "Sample Orchard Bank",
+      "page": 1
+    },
+    "remit_account": {
+      "text": "999900003619",
+      "page": 1
+    },
+    "remit_routing": {
+      "text": "999000055",
+      "page": 1
+    }
+  },
+  "lines": [
+    {
+      "text": "Double-wall box, 12 in cube, bundle of 25 6 bundle $38.50 $231.00",
+      "page": 1
+    },
+    {
+      "text": "Honeycomb packing paper roll 4 roll $21.90 $87.60",
+      "page": 1
+    }
+  ]
+}

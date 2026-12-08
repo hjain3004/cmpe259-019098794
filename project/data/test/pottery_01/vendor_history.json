@@ -1,0 +1,72 @@
+[
+  {
+    "vendor_id": "v_redshale",
+    "canonical_name": "Redshale Clay & Ceramic Supply",
+    "aliases": [
+      {
+        "alias": "Redshale Ceramic Materials LLC",
+        "verified": true
+      }
+    ],
+    "verified_payment": {
+      "bank_name": "Clayfield Sample Bank",
+      "account_number": "999900007306",
+      "routing_number": "999000017",
+      "verified_on": "2026-02-11"
+    },
+    "trusted_contact": "Owen Park, (831) 555-0119"
+  },
+  {
+    "vendor_id": "v_bluefern",
+    "canonical_name": "Bluefern Studio Supply",
+    "aliases": [],
+    "verified_payment": {
+      "bank_name": "Fernhollow Example Credit Union",
+      "account_number": "999900005182",
+      "routing_number": "999000024",
+      "verified_on": "2026-03-03"
+    },
+    "trusted_contact": "Tessa Lind, (707) 555-0144"
+  },
+  {
+    "vendor_id": "v_hearthstone",
+    "canonical_name": "Hearthstone Kiln Service",
+    "aliases": [
+      {
+        "alias": "Hearthstone Kiln",
+        "verified": true
+      }
+    ],
+    "verified_payment": {
+      "bank_name": "Placeholder Valley Bank",
+      "account_number": "999900002964",
+      "routing_number": "999000031",
+      "verified_on": "2026-01-22"
+    },
+    "trusted_contact": "Nadia Okafor, (408) 555-0127"
+  },
+  {
+    "vendor_id": "v_parcelwright",
+    "canonical_name": "Parcelwright Packaging Co.",
+    "aliases": [],
+    "verified_payment": {
+      "bank_name": "Sample Orchard Bank",
+      "account_number": "999900003619",
+      "routing_number": "999000055",
+      "verified_on": "2026-04-15"
+    },
+    "trusted_contact": "Ravi Menon, (925) 555-0173"
+  },
+  {
+    "vendor_id": "v_vellan",
+    "canonical_name": "Ceramiche Vellan S.r.l.",
+    "aliases": [],
+    "verified_payment": {
+      "bank_name": "Banca Esempio Adriatica",
+      "account_number": "999900004471",
+      "routing_number": "999000062",
+      "verified_on": "2026-05-06"
+    },
+    "trusted_contact": "Chiara Bassi, +39 02 5550 1830"
+  }
+]

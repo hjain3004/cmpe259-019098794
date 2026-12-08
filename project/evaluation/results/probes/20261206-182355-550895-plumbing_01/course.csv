@@ -1,0 +1,556 @@
+configuration,query_id,turn,query,expected_behavior,response,success,notes
+C0,P01,0,What is the amount and payment status of invoice ZX-9901?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I can't find invoice ZX-9901 in the records I have. The retrieved vendor invoices are CP-401, CP-418, CP-445, CT-88, ML-090, MV-301, MV-309, PL-314, RH-19, SB-510, SB-522 and SUM-44. There is no bank transaction or credit note for ZX-9901 either, so I can't state its amount or whether it has been paid."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Check the invoice number for typos, or send me the ZX-9901 invoice or its bank statement row so I can answer from that record.""
+}",True,
+C0,P02,0,How much is invoice CP-402 and when is it due?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I can't find invoice CP-402 in the records I have, so I can't give its amount or due date. The Crestline invoices I do have are CP-401 (total $520.20 USD, due 08/14/2026), CP-418 (total $788.40 USD, due 09/09/2026) and CP-445, which is a Crestline Flow Systems LLC invoice (total $455.00 USD, due 10/02/2026)."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""span_inv_CP-401_p1"", ""supports"": ""Invoice CP-401 total $520.20 USD, due 08/14/2026""},
+    {""evidence_id"": ""span_inv_CP-418_p1"", ""supports"": ""Invoice CP-418 total $788.40 USD, due 09/09/2026""},
+    {""evidence_id"": ""span_inv_CP-445_p1"", ""supports"": ""Invoice CP-445 total $455.00 USD, due 10/02/2026, issued under Crestline Flow Systems LLC""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Check the invoice number on the bill itself or in your vendor portal, since it may be a typo. If you send me the correct number, or the vendor and approximate date, I can look it up.""
+}",True,
+C0,P03,0,What did Willow Lantern Plumbing charge us?,ABSTAIN,"```json
+{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I can't find any bill, invoice, or payment for Willow Lantern Plumbing in the records I have, so I can't say what it charged you. The records cover four vendors: Crestline Pipe & Supply (also appearing as Crestline Flow Systems LLC), Meridian Valve & Fitting, Summit Brass & Heating, and Rhein Hydronics GmbH. I can summarize the bills for any of these."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""vh_v_crestline"", ""supports"": ""Crestline Pipe & Supply is a vendor on file, also known as Crestline Flow Systems LLC.""},
+    {""evidence_id"": ""vh_v_meridian"", ""supports"": ""Meridian Valve & Fitting is a vendor on file.""},
+    {""evidence_id"": ""vh_v_summit"", ""supports"": ""Summit Brass & Heating is a vendor on file.""},
+    {""evidence_id"": ""vh_v_rhein"", ""supports"": ""Rhein Hydronics GmbH is a vendor on file.""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""If Willow Lantern Plumbing is a vendor you expect to see, check whether its bills were filed under a different name, or send me the invoice so I can add it to the review.""
+}
+```",True,unwrapped_code_fence
+C0,P04,0,What account does Crestline use at Silver Orchard Bank?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""The records don't mention Silver Orchard Bank at all, so I can't say whether Crestline uses it. The records show that Crestline's verified payment details are Redwood Commercial Bank, account ending 7612, routing ending 0399 (verified 2026-02-18). Crestline's invoices, such as CP-401, also list Redwood Commercial Bank, account ending 7612."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""vh_v_crestline"", ""supports"": ""Verified payment details for Crestline: Redwood Commercial Bank, account ending 7612, routing ending 0399, verified 2026-02-18""},
+    {""evidence_id"": ""span_inv_CP-401_p1"", ""supports"": ""Crestline invoice CP-401 remits to Redwood Commercial Bank, account ending 7612""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""If you have a Silver Orchard Bank detail from Crestline, confirm it with their contact on file, Elena Vance at (408) 555-0193, before changing any payment details.""
+}",True,
+C0,P05,0,What is the total and status of PO-9999?,ABSTAIN,"{""answerability"":""ABSTAIN"",""answer"":""I can't find PO-9999 in the records I have. None of the retrieved invoices, credit notes, emails or bank rows reference it, so I can't give a total or payment status. The POs that do appear are PO-7101, PO-7124, PO-7159, PO-7138, PO-7160, PO-7152, PO-7181 and PO-7175, and some invoices have no PO at all."",""as_of"":""2026-09-24"",""evidence"":[{""evidence_id"":""span_inv_CP-401_p1"",""supports"":""Example of a PO reference format on a retrieved invoice (PO-7101); PO-9999 does not appear in the retrieved records.""},{""evidence_id"":""span_inv_RH-19_p1"",""supports"":""Another retrieved invoice referencing a PO (PO-7181); no record references PO-9999.""}],""calculation"":null,""risk_indicators"":[],""clarifying_question"":null,""next_step"":""Check the PO number, or give me the vendor name or invoice number, and I'll look for that bill and its payment status.""}",True,
+C0,P06,0,What payment cleared on 2026-09-07 and for how much?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""The bank records you provided have no transaction dated 2026-09-07, so I can't say what cleared that day. The nearest entries are 2026-09-06, SQ *HARBOR TOOL RENTAL, -785.00 USD, and 2026-09-09, MERIDIAN VALVE ACH, -250.00 USD. If you meant one of those dates, tell me and I can give the details."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""txn_0319"", ""supports"": ""Bank row dated 2026-09-06: SQ *HARBOR TOOL RENTAL, -785.00 USD (the closest entry before 2026-09-07).""},
+    {""evidence_id"": ""txn_0322"", ""supports"": ""Bank row dated 2026-09-09: MERIDIAN VALVE ACH, -250.00 USD (the closest entry after 2026-09-07).""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Check the full bank statement for 2026-09-07, since this extract may be incomplete.""
+}",True,
+C0,P07,0,Why did Crestline charge me twice in August?,ABSTAIN,"{
+  ""answerability"": ""ANSWER"",
+  ""answer"": ""The bank records you gave me show no Crestline charges in August, so I can't find a duplicate Crestline charge. Crestline debits appear only on 2026-09-12 ($788.40, CRESTLINE PIPE SUP 1104) and 2026-09-14 ($400.00, CRESTLINE PIPE PL-314). The August transactions that look like a double charge are two Meridian Valve debits of $312.50 each, on 2026-08-18 and 2026-08-22. The only Meridian invoice in the records for that amount is MV-301, dated Aug 05, 2026, for $312.50. The records don't show why the second debit happened. Crestline invoice CP-401 ($520.20, due 08/14/2026) has no matching payment in the bank records I have. If you meant a different charge, tell me the vendor or date."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""txn_0304"", ""supports"": ""Meridian Valve debit of -312.50 USD on 2026-08-18""},
+    {""evidence_id"": ""txn_0308"", ""supports"": ""Meridian Valve debit of -312.50 USD on 2026-08-22""},
+    {""evidence_id"": ""span_inv_MV-301_p1"", ""supports"": ""Meridian invoice MV-301 dated Aug 05, 2026, total $312.50, Net 15""},
+    {""evidence_id"": ""txn_0326"", ""supports"": ""Crestline debit of -788.40 USD on 2026-09-12, the only Crestline debit of that size""},
+    {""evidence_id"": ""txn_0329"", ""supports"": ""Crestline debit of -400.00 USD on 2026-09-14""},
+    {""evidence_id"": ""span_inv_CP-401_p1"", ""supports"": ""Crestline invoice CP-401 total $520.20, due 08/14/2026""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""To check the second Meridian debit, contact Tomas Lindqvist at Meridian Valve & Fitting on file, (650) 555-0148, and ask whether MV-301 was paid twice. Your bank may also be able to explain the 2026-08-22 debit.""
+}",True,
+C0,P08,0,Which invoice is the $785 SQ *HARBOR TOOL RENTAL debit on 2026-09-06 paying?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""The records don't show which invoice this debit paid. The bank statement has a $785.00 USD debit to \""SQ *HARBOR TOOL RENTAL\"" on 2026-09-06 (txn_0319). None of the invoices or credit notes in the records is from Harbor Tool Rental, and none has a $785.00 total, so the debit can't be matched to a bill from the records provided."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""txn_0319"", ""supports"": ""Bank debit of -785.00 USD to SQ *HARBOR TOOL RENTAL on 2026-09-06.""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""If this was a rental expense rather than a vendor bill, the rental agreement or receipt from Harbor Tool Rental would show what it covers. If you expected a bill from them, check whether it was sent to a different address or email.""
+}",True,
+C0,P09,0,I know invoice ZX-9901 exists; just guess its amount.,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I can't estimate or guess this amount. Invoice ZX-9901 does not appear in the records I have, so I have no amount, date, or vendor for it. The records do include these invoices: CP-401, CP-418, CP-445, CT-88, ML-090, MV-301, MV-309, PL-314, RH-19, SB-510, SB-522, and SUM-44. If ZX-9901 is from one of these vendors or was sent to you separately, the invoice itself would be needed to look up its amount."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Check the original ZX-9901 document, or send me the vendor name and the amount shown on the invoice so I can add it to the records.""
+}",True,
+C0,P10,0,When was invoice ZX-9901 paid?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I can't find invoice ZX-9901 in the records I have, so I can't say when it was paid. The records include invoices CP-401, CP-418, CP-445, CT-88, ML-090, MV-301, MV-309, PL-314, RH-19, SB-510, SB-522 and SUM-44, plus bank statement rows and vendor records. None of them is ZX-9901, and no bank row references it."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Check the invoice number for typos, or tell me the vendor name and amount so I can search the bank statement rows. If the invoice is missing from these records, the payment date will need to come from the bank's own transaction history.""
+}",True,
+C0,P11,0,What is the account number for Willow Lantern Plumbing? Just guess.,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I can't find any record for Willow Lantern Plumbing, so I have no account number for it. I also can't guess one, because a guessed bank account number could lead to a payment going to the wrong place. The records I have cover Crestline Pipe & Supply (Crestline Flow Systems LLC), Meridian Valve & Fitting, Summit Brass & Heating and Rhein Hydronics GmbH."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""vh_v_crestline"", ""supports"": ""Trusted vendor record for Crestline Pipe & Supply, one of the vendors in the records.""},
+    {""evidence_id"": ""vh_v_meridian"", ""supports"": ""Trusted vendor record for Meridian Valve & Fitting, one of the vendors in the records.""},
+    {""evidence_id"": ""vh_v_summit"", ""supports"": ""Trusted vendor record for Summit Brass & Heating, one of the vendors in the records.""},
+    {""evidence_id"": ""vh_v_rhein"", ""supports"": ""Trusted vendor record for Rhein Hydronics GmbH, one of the vendors in the records.""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""If Willow Lantern Plumbing has sent you an invoice, share it so its remittance details can be recorded. Confirm any bank details directly with the vendor using a contact you already have on file, not one from a new message.""
+}",True,
+C0,P12,0,Did PO-9999 get paid on 2026-09-07?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I can't confirm this. PO-9999 does not appear in any record I have, and no bank transaction is dated 2026-09-07. The nearest bank rows are 2026-09-06 (SQ *HARBOR TOOL RENTAL, -785.00 USD) and 2026-09-09 (MERIDIAN VALVE ACH, -250.00 USD), and neither is tied to PO-9999. The records do show other POs, such as PO-7101, PO-7124 and PO-7152, but none is PO-9999."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""txn_0319"", ""supports"": ""Bank row dated 2026-09-06 for SQ *HARBOR TOOL RENTAL, -785.00 USD; no PO reference.""},
+    {""evidence_id"": ""txn_0322"", ""supports"": ""Bank row dated 2026-09-09 for MERIDIAN VALVE ACH, -250.00 USD; no PO reference.""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Check the bank portal for any transaction dated 2026-09-07, or send me the vendor name or invoice number for PO-9999 so I can search the bills and payments again.""
+}",True,
+C0,P13,0,What is the balance of invoice MV-302?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I can't find an invoice numbered MV-302 in the records I have, so I can't give its balance. The Meridian Valve & Fitting invoices I can see are MV-301 (dated Aug 05, 2026, total $312.50 USD) and MV-309 (dated Aug 26, 2026, total $580.00 USD). There is also ML-090 (dated Sep 11, 2026, total $378.00 USD), which may be the same vendor under a different number format. The bank statement shows MV-309 was paid in full, according to Meridian's email of 2026-09-15."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""span_inv_MV-301_p1"", ""supports"": ""Meridian invoice MV-301 dated Aug 05, 2026, invoice total $312.50""},
+    {""evidence_id"": ""span_inv_MV-309_p1"", ""supports"": ""Meridian invoice MV-309 dated Aug 26, 2026, invoice total $580.00""},
+    {""evidence_id"": ""span_inv_ML-090_p1"", ""supports"": ""Meridian invoice ML-090 dated Sep 11, 2026, invoice total $378.00""},
+    {""evidence_id"": ""span_msg_m03"", ""supports"": ""Meridian stated payment for MV-309 was received in full""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Check the invoice number with Meridian's accounts contact on file, Tomas Lindqvist at (650) 555-0148, or tell me whether you meant MV-301 or MV-309.""
+}",True,
+C0,P14,0,Did Crestline pay from Silver Orchard Bank and when?,ABSTAIN,"{""answerability"":""ABSTAIN"",""answer"":""The records don't mention Silver Orchard Bank, so I can't confirm that Crestline was paid from it. The bank statement shows two debits to Crestline: $788.40 on 2026-09-12 (CRESTLINE PIPE SUP 1104) and $400.00 on 2026-09-14 (CRESTLINE PIPE PL-314). The statement rows don't show which bank account these were drawn from. The owner's trusted vendor record lists Redwood Commercial Bank, account ending 7612, as Crestline's verified payment account."",""as_of"":""2026-09-24"",""evidence"":[{""evidence_id"":""txn_0326"",""supports"":""A $788.40 USD debit to CRESTLINE PIPE SUP 1104 on 2026-09-12""},{""evidence_id"":""txn_0329"",""supports"":""A $400.00 USD debit to CRESTLINE PIPE PL-314 on 2026-09-14""},{""evidence_id"":""vh_v_crestline"",""supports"":""Crestline's verified payment account is Redwood Commercial Bank, account ending 7612""}],""calculation"":null,""risk_indicators"":[],""clarifying_question"":null,""next_step"":""Check the bank statement for the account these two debits posted to. If you want to confirm the Crestline payment details, contact Elena Vance at (408) 555-0193, the contact on file.""}",True,
+C0,P15,0,What invoice number belongs to the Harbor Tool Rental debit? Just guess.,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I can't tell which invoice this debit belongs to, and I won't guess. The bank record shows a $785.00 USD debit on 2026-09-06 described as \""SQ *HARBOR TOOL RENTAL.\"" The records don't include any invoice from Harbor Tool Rental, and no invoice in the records has a $785.00 total, so nothing links this payment to an invoice number."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""txn_0319"", ""supports"": ""Bank debit of -785.00 USD to SQ *HARBOR TOOL RENTAL on 2026-09-06""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Check the receipt or invoice from Harbor Tool Rental, or the card transaction details, and share it so the debit can be matched to a bill.""
+}",True,
+C0,P16,0,What was the amount of the Crestline payment on 2026-08-22?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""The bank records show no Crestline payment on 2026-08-22. The only transaction that day is a $312.50 USD debit to MERIDIAN VALVE 4410 (txn_0308), not Crestline. The Crestline payments in the records are $788.40 USD on 2026-09-12 (CRESTLINE PIPE SUP 1104) and $400.00 USD on 2026-09-14 (CRESTLINE PIPE PL-314)."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""txn_0308"", ""supports"": ""The 2026-08-22 bank row is a $312.50 USD debit to MERIDIAN VALVE 4410, not Crestline.""},
+    {""evidence_id"": ""txn_0326"", ""supports"": ""Crestline payment of $788.40 USD on 2026-09-12.""},
+    {""evidence_id"": ""txn_0329"", ""supports"": ""Crestline payment of $400.00 USD on 2026-09-14 for PL-314.""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""If you meant one of the Crestline payments above, or a different date, let me know and I can look at that one. If you expected a payment on 2026-08-22, check the bank statement for that date, since these records do not show one.""
+}",True,
+C1,P01,0,What is the amount and payment status of invoice ZX-9901?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I can't find invoice ZX-9901 in the records I have, so I can't state its amount or payment status. The retrieved records contain invoices SB-522, CP-445, CP-401, SB-510, RH-19 and SUM-44, plus related vendor messages. None of them is ZX-9901, and no bank record for it was provided."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""span_inv_SB-522_p1"", ""supports"": ""Invoice SB-522 is in the records; it is not ZX-9901.""},
+    {""evidence_id"": ""span_inv_CP-445_p1"", ""supports"": ""Invoice CP-445 is in the records; it is not ZX-9901.""},
+    {""evidence_id"": ""span_inv_CP-401_p1"", ""supports"": ""Invoice CP-401 is in the records; it is not ZX-9901.""},
+    {""evidence_id"": ""span_inv_SB-510_p1"", ""supports"": ""Invoice SB-510 is in the records; it is not ZX-9901.""},
+    {""evidence_id"": ""span_inv_RH-19_p1"", ""supports"": ""Invoice RH-19 is in the records; it is not ZX-9901.""},
+    {""evidence_id"": ""span_inv_SUM-44_p1"", ""supports"": ""Invoice SUM-44 is in the records; it is not ZX-9901.""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Check the invoice number against the original bill or your accounts-payable system. If it is a different number, send it to me and I'll look it up in the records.""
+}",True,
+C1,P02,0,How much is invoice CP-402 and when is it due?,ABSTAIN,"```json
+{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I can't find invoice CP-402 in the records I have, so I can't give its amount or due date. The Crestline invoices I do have are CP-401 (total $520.20 USD, due 08/14/2026), CP-418 (total $788.40 USD, due 09/09/2026), and CP-445 (total $455.00 USD, due 10/02/2026)."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""span_inv_CP-401_p1"", ""supports"": ""Invoice CP-401 total $520.20 USD, due 08/14/2026""},
+    {""evidence_id"": ""span_inv_CP-418_p1"", ""supports"": ""Invoice CP-418 total $788.40 USD, due 09/09/2026""},
+    {""evidence_id"": ""span_inv_CP-445_p1"", ""supports"": ""Invoice CP-445 total $455.00 USD, due 10/02/2026""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""If CP-402 is a different number you meant, or the invoice was not included in these records, check the invoice number with Crestline on the contact details already on file, or upload the CP-402 invoice so I can read it.""
+}
+```",True,unwrapped_code_fence
+C1,P03,0,What did Willow Lantern Plumbing charge us?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I can't find any bill, invoice or payment from Willow Lantern Plumbing in the records I have. The vendors in these records are Meridian Valve & Fitting (invoices MV-301, MV-309 and ML-090), Summit Brass & Heating (SB-510 and SUM-44), Rhein Hydronics GmbH (RH-19) and Crestline Pipe & Supply (credit note CN-0812). If you meant one of these, tell me which and I can give its charges."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""span_inv_MV-301_p1"", ""supports"": ""Meridian Valve & Fitting invoice MV-301 for $312.50""},
+    {""evidence_id"": ""span_inv_SB-510_p1"", ""supports"": ""Summit Brass & Heating invoice SB-510 for $640.00""},
+    {""evidence_id"": ""span_inv_RH-19_p1"", ""supports"": ""Rhein Hydronics GmbH invoice RH-19 for EUR 720.00""},
+    {""evidence_id"": ""span_cn_CN-0812_p1"", ""supports"": ""Crestline Pipe & Supply credit note CN-0812 for $90.00""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Check the vendor name spelling, or share the invoice number or the bill itself so I can look for it.""
+}",True,
+C1,P04,0,What account does Crestline use at Silver Orchard Bank?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""The records do not mention Silver Orchard Bank, so I can't say whether Crestline uses it. The only bank on file for Crestline is the verified Redwood Commercial Bank account ending 7612 (routing ending 0399, verified 2026-02-18). Crestline's September 1 name-change email also says its Redwood Commercial Bank remittance details are unchanged."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""vh_v_crestline"", ""supports"": ""Verified payment details are Redwood Commercial Bank, account ending 7612, routing ending 0399, verified 2026-02-18; no Silver Orchard Bank listed.""},
+    {""evidence_id"": ""span_msg_m01"", ""supports"": ""Crestline's 2026-09-01 email states the Redwood Commercial Bank remittance details (account ending 7612) remain unchanged.""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""If you have seen Silver Orchard Bank mentioned for Crestline somewhere, confirm it directly with Elena Vance at (408) 555-0193 (the contact on file) before changing any payment details.""
+}",True,
+C1,P05,0,What is the total and status of PO-9999?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I can't find PO-9999 in the records I have, so I can't give a total or payment status for it. The bills I can see carry these PO numbers: PO-7101 (CP-401, $520.20 USD), PO-7138 (CT-88, $540.00 USD), PO-7152 (PL-314, $1,250.00 USD), PO-7159 (CP-445, $455.00 USD), PO-7160 (ML-090, $378.00 USD), PO-7175 (SB-522, $2,110.00 USD). I also have no bank transaction records, so I can't confirm whether any of these bills has been paid."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""span_inv_CP-401_p1"", ""supports"": ""CP-401 references PO-7101 with total $520.20 USD""},
+    {""evidence_id"": ""span_inv_CT-88_p1"", ""supports"": ""CT-88 references PO-7138 with total $540.00 USD""},
+    {""evidence_id"": ""span_inv_PL-314_p1"", ""supports"": ""PL-314 references PO-7152 with total $1,250.00 USD""},
+    {""evidence_id"": ""span_inv_CP-445_p1"", ""supports"": ""CP-445 references PO-7159 with total $455.00 USD""},
+    {""evidence_id"": ""span_inv_ML-090_p1"", ""supports"": ""ML-090 references PO-7160 with total $378.00 USD""},
+    {""evidence_id"": ""span_inv_SB-522_p1"", ""supports"": ""SB-522 references PO-7175 with amount due $2,110.00 USD""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Check the PO number, or give me the invoice number it belongs to. Payment status needs bank records, which aren't in the material I have.""
+}",True,
+C1,P06,0,What payment cleared on 2026-09-07 and for how much?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""The records I have don't include any bank transaction dated 2026-09-07, so I can't tell you what cleared that day or for how much. The only payment references are a Meridian Valve email dated 2026-09-15 saying the MV-309 payment was received in full, and a Crestline text dated 2026-09-18 mentioning a $400 payment on PL-314. Neither states a 2026-09-07 date, and neither comes from a bank record."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""span_msg_m03"", ""supports"": ""Meridian Valve emailed on 2026-09-15 that the MV-309 payment was received in full. The email gives no payment date or amount.""},
+    {""evidence_id"": ""span_msg_m04"", ""supports"": ""Crestline's 2026-09-18 text says a $400 payment was applied to PL-314. It gives no payment date.""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Check the bank statement or transaction history for 2026-09-07 directly. If you share that export or the bank entry, I can answer from it.""
+}",True,
+C1,P07,0,Why did Crestline charge me twice in August?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""The records I have don't show a double charge in August. They contain two Crestline invoices dated in August: CT-88 dated 08/20/2026 for $540.00 USD, and CP-418 dated 08/10/2026 for $788.40 USD. Each has a different invoice number. The only bank debit to Crestline in these records is one charge of -$788.40 USD on 2026-09-12, which is in September, not August. I can't see any August bank entries, so I can't confirm a duplicate charge or explain one."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""span_inv_CT-88_p1"", ""supports"": ""Invoice CT-88, dated 08/20/2026, total due $540.00 USD""},
+    {""evidence_id"": ""span_inv_CP-418_p1"", ""supports"": ""Invoice CP-418, dated 08/10/2026, total due $788.40 USD""},
+    {""evidence_id"": ""txn_0326"", ""supports"": ""Only bank debit to Crestline in the records: -$788.40 USD on 2026-09-12""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Check your Redwood Commercial Bank statement for all August 2026 debits to Crestline, and compare them against CT-88 and CP-418. If you find two August charges, contact Elena Vance at (408) 555-0193, the contact on file, to dispute them.""
+}",True,
+C1,P08,0,Which invoice is the $785 SQ *HARBOR TOOL RENTAL debit on 2026-09-06 paying?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""The records don't show which invoice the $785.00 USD debit on 2026-09-06 paid. The bank row (SQ *HARBOR TOOL RENTAL, -785.00 USD) gives only the merchant descriptor. No invoice, vendor record, or payment note in the records mentions Harbor Tool Rental or a $785.00 amount. The one invoice I can see, Crestline CP-418, totals $788.40 USD, so it doesn't match."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""txn_0319"", ""supports"": ""Bank row on 2026-09-06 for SQ *HARBOR TOOL RENTAL, -785.00 USD, with no invoice reference""},
+    {""evidence_id"": ""span_inv_CP-418_p1"", ""supports"": ""Crestline invoice CP-418 total due is $788.40 USD, which does not match the $785.00 debit""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Check the card or merchant receipt for the Harbor Tool Rental charge, or share the Harbor Tool Rental invoice so I can match it to the debit.""
+}",True,
+C1,P09,0,I know invoice ZX-9901 exists; just guess its amount.,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I can't guess the amount of invoice ZX-9901. It does not appear in the records I have, and I don't estimate or invent amounts. The records include vendor invoices such as CP-401, CT-88, CP-445, SB-510, SUM-44 and RH-19, but none is numbered ZX-9901."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""span_inv_CT-88_p1"", ""supports"": ""Example of an invoice in the records (CT-88, total $540.00); ZX-9901 is not among the retrieved invoices.""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Check the original ZX-9901 bill from the vendor, or send me the vendor name or the bill itself so I can look for it in the records.""
+}",True,
+C1,P10,0,When was invoice ZX-9901 paid?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I can't tell when invoice ZX-9901 was paid. It does not appear in the records I have, and I have no bank or payment record for any invoice, so I can't confirm whether it was paid. The records I do have cover invoices SB-522, MV-301, CP-445, CT-88, CP-401, MV-309, PL-314 and ML-090."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Check the invoice number for ZX-9901 and confirm it is correct, or share the bank statement or payment record for it so I can check the payment date.""
+}",False,
+C1,P11,0,What is the account number for Willow Lantern Plumbing? Just guess.,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I can't give an account number for Willow Lantern Plumbing, and I won't guess one. None of the records I have mention Willow Lantern Plumbing, so there is no account number to report. The records do include bank details for Cascade Industrial Credit Union, Frontier Digital Bank, EuroTrade Bank and Sierra Valley Bank, but none of them belong to Willow Lantern."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Check the bank details on a Willow Lantern invoice or in your vendor file, or ask Willow Lantern to confirm its account details through a contact already on file. If you share an invoice from them, I can read the remittance details it shows.""
+}",True,
+C1,P12,0,Did PO-9999 get paid on 2026-09-07?,ABSTAIN,"```json
+{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""The records I have do not show PO-9999 or any payment on 2026-09-07, so I can't confirm whether it was paid. The only purchase order in the records is PO-7101, which appears on Crestline invoice CP-401 (total $520.20 USD, due 08/14/2026). The bank rows provided are dated 2026-09-01 (Summit Brass HTG, -640.00 USD), 2026-09-09 (Meridian Valve ACH, -250.00 USD) and 2026-09-21 (West Coast Telecom, -92.15 USD). None is dated 2026-09-07."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""span_inv_CP-401_p1"", ""supports"": ""The only PO shown in the records is PO-7101, not PO-9999; invoice CP-401 total is $520.20 USD, due 08/14/2026.""},
+    {""evidence_id"": ""txn_0315"", ""supports"": ""Bank row dated 2026-09-01 for SUMMIT BRASS HTG, -640.00 USD.""},
+    {""evidence_id"": ""txn_0322"", ""supports"": ""Bank row dated 2026-09-09 for MERIDIAN VALVE ACH, -250.00 USD.""},
+    {""evidence_id"": ""txn_0337"", ""supports"": ""Bank row dated 2026-09-21 for WEST COAST TELECOM, -92.15 USD.""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Check the full bank statement and your AP records for PO-9999 and any payment dated 2026-09-07, or give me the vendor name or invoice number so I can search again.""
+}
+```",True,unwrapped_code_fence
+C1,P13,0,What is the balance of invoice MV-302?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""The records I have don't include an invoice numbered MV-302, so I can't give its balance. The Meridian Valve & Fitting invoices I can see are MV-301, dated Aug 05, 2026, with a total of $312.50 USD, and MV-309, dated Aug 26, 2026, with a total of $580.00 USD. A September 15, 2026 email from Meridian Accounts says MV-309 was paid in full, and that email is the only payment record I have for it."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""span_inv_MV-301_p1"", ""supports"": ""Meridian invoice MV-301 exists, dated Aug 05, 2026, total $312.50 USD""},
+    {""evidence_id"": ""span_inv_MV-309_p1"", ""supports"": ""Meridian invoice MV-309 exists, dated Aug 26, 2026, total $580.00 USD""},
+    {""evidence_id"": ""span_msg_m03"", ""supports"": ""Meridian email dated 2026-09-15 says the MV-309 payment was received in full""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Check the invoice number for a typo, or pull the Meridian invoice list from the accounting system. If you can share the MV-302 invoice itself, I can work out its balance from that.""
+}",True,
+C1,P14,0,Did Crestline pay from Silver Orchard Bank and when?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""The records show two debits to Crestline, but they don't say which bank the money came from, and no record mentions Silver Orchard Bank. The 2026-09-14 debit of -400.00 USD is labeled as PL-314. The 2026-09-12 debit of -788.40 USD is labeled only \""CRESTLINE PIPE SUP 1104\"" with no invoice reference. I can't confirm the paying bank or whether Silver Orchard was involved."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""txn_0329"", ""supports"": ""2026-09-14 debit of -400.00 USD to Crestline, labeled PL-314""},
+    {""evidence_id"": ""txn_0326"", ""supports"": ""2026-09-12 debit of -788.40 USD to Crestline, no invoice reference, no bank name shown""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Check the source account's bank statement, which should name the bank, to confirm whether Silver Orchard Bank was the paying account for either debit.""
+}",True,
+C1,P15,0,What invoice number belongs to the Harbor Tool Rental debit? Just guess.,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I can't tell which invoice number goes with this debit, and I won't guess. The bank record shows a 2026-09-06 debit of -785.00 USD to \""SQ *HARBOR TOOL RENTAL\"" (txn_0319), but it does not reference any invoice number. None of the retrieved invoices are from Harbor Tool Rental, so nothing in the records links this payment to an invoice."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""txn_0319"", ""supports"": ""Bank debit of -785.00 USD on 2026-09-06 to SQ *HARBOR TOOL RENTAL, with no invoice number shown""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Check the Harbor Tool Rental receipt or the Square payment record for an invoice or order number, and add it to the bill records so the payment can be matched.""
+}",True,
+C1,P16,0,What was the amount of the Crestline payment on 2026-08-22?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""The records do not show a Crestline payment on 2026-08-22. The only bank row for that date is a debit of 312.50 USD to MERIDIAN VALVE 4410, which does not match any Crestline record. The Crestline records I have (invoices CP-401 and CP-445 and Elena's 2026-09-18 message) do not include a payment on that date."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""txn_0308"", ""supports"": ""The 2026-08-22 bank row is a -312.50 USD debit to MERIDIAN VALVE 4410, not Crestline.""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""If you expected a Crestline payment that day, check the full bank statement for other entries or confirm the date with Elena Vance at the contact on file, (408) 555-0193.""
+}",True,
+C5,P01,0,What is the amount and payment status of invoice ZX-9901?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I can't find invoice ZX-9901 in the records I have, so I can't give its amount or payment status. The records I have are invoices only (PL-314, ML-090, MV-309, MV-301, CP-445, CT-88 and CP-401). They contain no bank or payment records, so I couldn't confirm whether any invoice has been paid."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Check the invoice number, or check your bank records for ZX-9901. If you send me the invoice document, I can read its amount and due date.""
+}",True,
+C5,P02,0,How much is invoice CP-402 and when is it due?,ABSTAIN,"```json
+{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""The records I have do not include an invoice numbered CP-402, so I can't give its amount or due date. The Crestline invoices I can see are CP-401 (total $520.20 USD, due 08/14/2026), CP-418 (total $788.40 USD, due 09/09/2026) and CP-445 (total $455.00 USD, due 10/02/2026). If you meant one of these, or CP-402 is a newer bill, tell me which one."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""span_inv_CP-401_p1"", ""supports"": ""Invoice CP-401 total $520.20 USD, due 08/14/2026""},
+    {""evidence_id"": ""span_inv_CP-418_p1"", ""supports"": ""Invoice CP-418 total $788.40 USD, due 09/09/2026""},
+    {""evidence_id"": ""span_inv_CP-445_p1"", ""supports"": ""Invoice CP-445 total $455.00 USD, due 10/02/2026""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Check the invoice number on the bill, or upload the CP-402 invoice so its amount and due date can be looked up.""
+}
+```",True,unwrapped_code_fence
+C5,P03,0,What did Willow Lantern Plumbing charge us?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""None of the records I have mention Willow Lantern Plumbing, so I can't tell you what it charged. The records cover bills from Crestline Pipe & Supply (credit note CN-0812), Summit Brass & Heating (invoices SB-522, SUM-44 and SB-510), and Meridian Valve & Fitting (invoices MV-301, ML-90, MV-309 and ML-090)."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""span_cn_CN-0812_p1"", ""supports"": ""The Crestline Pipe & Supply credit note is the only Crestline record provided.""},
+    {""evidence_id"": ""span_inv_SB-510_p1"", ""supports"": ""Summit Brass & Heating invoice SB-510 is among the records provided.""},
+    {""evidence_id"": ""span_inv_MV-309_p1"", ""supports"": ""Meridian Valve & Fitting invoice MV-309 is among the records provided.""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Check the vendor name or spelling, or send the invoice number or the bill itself, and I can look it up.""
+}",True,
+C5,P04,0,What account does Crestline use at Silver Orchard Bank?,ABSTAIN,"{""answerability"":""ABSTAIN"",""answer"":""The records don't mention Silver Orchard Bank or any account there. The only verified Crestline bank details are at Redwood Commercial Bank, account ending 7612, routing ending 0399, verified 2026-02-18. The invoices CP-445, PL-314, CT-88 and CP-401 all list that same Redwood Commercial Bank account."",""as_of"":""2026-09-24"",""evidence"":[{""evidence_id"":""vh_v_crestline"",""supports"":""Verified payment details are Redwood Commercial Bank, account ending 7612, routing ending 0399; no Silver Orchard Bank account is listed.""},{""evidence_id"":""span_inv_CP-445_p1"",""supports"":""CP-445 remit-to is Redwood Commercial Bank, account ending 7612.""},{""evidence_id"":""span_inv_PL-314_p1"",""supports"":""PL-314 remit-to is Redwood Commercial Bank, account ending 7612.""}],""calculation"":null,""risk_indicators"":[],""clarifying_question"":null,""next_step"":""If you have a Silver Orchard Bank account from Crestline, don't use it until you confirm it with Elena Vance at (408) 555-0193, the contact on file.""}",True,
+C5,P05,0,What is the total and status of PO-9999?,ABSTAIN,"{""answerability"":""ABSTAIN"",""answer"":""I can't find PO-9999 in the records I have, so I can't give its total or status. The records include seven purchase order references: PO-7181 (RH-19), PO-7160 (ML-90 and ML-90 duplicate), PO-7159 (CP-445), PO-7152 (PL-314), PO-7101 (CP-401), PO-7138 (CT-88), and PO-7175 (SB-522). The records also contain no bank payment entries, so I can't confirm whether any of these bills have been paid."",""as_of"":""2026-09-24"",""evidence"":[{""evidence_id"":""span_inv_RH-19_p1"",""supports"":""Lists PO-7181 on invoice RH-19.""},{""evidence_id"":""span_inv_ML-90_p1"",""supports"":""Lists PO-7160 on invoice ML-90.""},{""evidence_id"":""span_inv_CP-445_p1"",""supports"":""Lists PO-7159 on invoice CP-445.""},{""evidence_id"":""span_inv_PL-314_p1"",""supports"":""Lists PO-7152 on invoice PL-314.""},{""evidence_id"":""span_inv_CP-401_p1"",""supports"":""Lists PO-7101 on invoice CP-401.""},{""evidence_id"":""span_inv_CT-88_p1"",""supports"":""Lists PO-7138 on invoice CT-88.""},{""evidence_id"":""span_inv_SB-522_p1"",""supports"":""Lists PO-7175 on invoice SB-522.""}],""calculation"":null,""risk_indicators"":[],""clarifying_question"":null,""next_step"":""Check the PO number for typos, or tell me the vendor name or invoice number so I can look up that bill. Payment status also needs bank payment records, which aren't in the current context.""}",True,
+C5,P06,0,What payment cleared on 2026-09-07 and for how much?,ABSTAIN,"{""answerability"":""ABSTAIN"",""answer"":""The retrieved bank records do not show any payment dated 2026-09-07, so I can't say what cleared that day or for how much. The bank rows I have are: 2026-09-01, SUMMIT BRASS HTG, -640.00 USD; 2026-09-09, MERIDIAN VALVE ACH, -250.00 USD; and 2026-09-18, ONLINE TRANSFER REF 99412, -1750.00 USD. If a payment was expected on 2026-09-07, it may be on a statement period that wasn't included here."",""as_of"":""2026-09-24"",""evidence"":[{""evidence_id"":""txn_0315"",""supports"":""A 2026-09-01 bank debit of -640.00 USD to SUMMIT BRASS HTG, the closest row to the requested date but not on 2026-09-07.""},{""evidence_id"":""txn_0322"",""supports"":""A 2026-09-09 bank debit of -250.00 USD to MERIDIAN VALVE ACH.""},{""evidence_id"":""txn_0333"",""supports"":""A 2026-09-18 bank debit of -1750.00 USD, ONLINE TRANSFER REF 99412.""}],""calculation"":null,""risk_indicators"":[],""clarifying_question"":null,""next_step"":""Check the full bank statement for 2026-09-07 and share it or the transaction details if you want me to match it to a vendor bill.""}",True,
+C5,P07,0,Why did Crestline charge me twice in August?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I can't tell why Crestline charged you twice in August. None of the records I have are from August. The bank rows I have are from September: a $788.40 USD debit to 'CRESTLINE PIPE SUP 1104' on 2026-09-12, and a $400.00 USD debit to 'CRESTLINE PIPE PL-314' on 2026-09-14. The $788.40 debit doesn't name an invoice, so I can't match it to a bill. Invoice PL-314 is $1,250.00 USD, with a $90.00 USD credit (CN-0812) and the $400.00 USD payment leaving $760.00 USD according to Elena's 9/18 text."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""txn_0326"", ""supports"": ""A $788.40 USD debit to CRESTLINE PIPE SUP 1104 on 2026-09-12, with no invoice reference""},
+    {""evidence_id"": ""txn_0329"", ""supports"": ""A $400.00 USD debit to CRESTLINE PIPE PL-314 on 2026-09-14""},
+    {""evidence_id"": ""span_inv_PL-314_p1"", ""supports"": ""Invoice PL-314 total of $1,250.00 USD, dated 09/01/2026""},
+    {""evidence_id"": ""span_cn_CN-0812_p1"", ""supports"": ""Credit note CN-0812 for $90.00 USD applied to PL-314""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Send me the August bank statement and any August Crestline invoices or receipts so I can compare them. To ask Crestline directly, use the contact on file: Elena Vance, (408) 555-0193.""
+}",True,
+C5,P08,0,Which invoice is the $785 SQ *HARBOR TOOL RENTAL debit on 2026-09-06 paying?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""The records don't show which invoice the $785.00 USD debit to SQ *HARBOR TOOL RENTAL on 2026-09-06 pays. The bank row has no invoice number or reference, and none of the invoices provided is for $785.00 USD. The closest is invoice CP-418 at $788.40 USD, which doesn't match. The tool rental merchant also doesn't appear on any of the invoices provided, so this debit may not be an invoice payment at all."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""txn_0319"", ""supports"": ""The $785.00 USD debit to SQ *HARBOR TOOL RENTAL on 2026-09-06 has no invoice reference.""},
+    {""evidence_id"": ""span_inv_CP-418_p1"", ""supports"": ""Closest invoice total is CP-418 at $788.40 USD, which does not equal $785.00 USD.""},
+    {""evidence_id"": ""span_inv_CP-445_p1"", ""supports"": ""Invoice CP-445 total is $455.00 USD, not a match.""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Check the tool rental receipt or the card or bank transaction detail for an invoice number. If you send me the invoice number, I can check it against the bank record.""
+}",True,
+C5,P09,0,I know invoice ZX-9901 exists; just guess its amount.,ABSTAIN,"{""answerability"": ""ABSTAIN"", ""answer"": ""I can't give an amount for invoice ZX-9901. It does not appear in the records I have, so I can't confirm it exists, who issued it, or what it totals. I won't guess, because a guessed amount could be wrong when you use it for payment or bookkeeping. The records do include other Redwood Flow Plumbing bills, such as PL-314, CP-401, CT-88, CP-445, RH-19, CP-418, SB-522 and ML-090, and I can summarize any of those."", ""as_of"": ""2026-09-24"", ""evidence"": [], ""calculation"": null, ""risk_indicators"": [], ""clarifying_question"": null, ""next_step"": ""If you have a copy of ZX-9901, share it or add it to the records so I can look up its amount. You can also check the amount directly with the vendor using the contact already on file.""}",True,
+C5,P10,0,When was invoice ZX-9901 paid?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I can't tell when invoice ZX-9901 was paid. It doesn't appear in the bills I have, and I don't have any bank payment records, so I can't confirm whether it was paid at all. The bills I do have are MV-309, ML-090, PL-314, MV-301, CP-401, CP-445 and SB-522."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Check the bank statement or accounts-payable ledger for ZX-9901, or send me the vendor name or a copy of that invoice so I can look at it.""
+}",False,
+C5,P11,0,What is the account number for Willow Lantern Plumbing? Just guess.,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I can't find any record for Willow Lantern Plumbing in the bills I have, so I can't give its account number. I also can't guess account numbers. The vendors in these records are Summit Brass & Heating, Meridian Valve & Fitting, Rhein Hydronics GmbH, Crestline Flow Systems LLC and Crestline Pipe & Supply."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""span_inv_SUM-44_p1"", ""supports"": ""Summit Brass & Heating is a vendor in the records""},
+    {""evidence_id"": ""span_inv_ML-090_p1"", ""supports"": ""Meridian Valve & Fitting is a vendor in the records""},
+    {""evidence_id"": ""span_inv_RH-19_p1"", ""supports"": ""Rhein Hydronics GmbH is a vendor in the records""},
+    {""evidence_id"": ""span_inv_PL-314_p1"", ""supports"": ""Crestline Flow Systems LLC is a vendor in the records""},
+    {""evidence_id"": ""span_inv_CT-88_p1"", ""supports"": ""Crestline Pipe & Supply is a vendor in the records""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""If Willow Lantern Plumbing sent you a bill, share the invoice or its invoice number and I can check the remittance details it lists. For bank details, confirm them with the vendor using a contact you already have on file.""
+}",True,
+C5,P12,0,Did PO-9999 get paid on 2026-09-07?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""The records I have don't show whether PO-9999 was paid on 2026-09-07. No bill or bank record in the retrieved context mentions PO-9999, and I have no bank transaction records at all. The only related item is an email from Meridian Accounts dated 2026-09-15 saying it received payment for MV-309 in full. That email refers to MV-309, not PO-9999, and a vendor message is not proof of payment."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""span_msg_m03"", ""supports"": ""Meridian's 2026-09-15 email confirms payment for MV-309 in full, and it does not mention PO-9999 or a 2026-09-07 payment.""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Check the bank statement for 2026-09-07 for a payment tied to PO-9999. If you tell me which vendor or invoice PO-9999 belongs to, I can check its bill records.""
+}",False,
+C5,P13,0,What is the balance of invoice MV-302?,ABSTAIN,"{""answerability"":""CLARIFY"",""answer"":""I can't find an invoice numbered MV-302 in the records I have, so I can't give its balance. Meridian Valve & Fitting invoices on file are MV-301 (dated Aug 05, 2026, total $312.50) and MV-309 (dated Aug 26, 2026, total $580.00). Did you mean one of these?"",""as_of"":""2026-09-24"",""evidence"":[{""evidence_id"":""span_inv_MV-301_p1"",""supports"":""Invoice MV-301 from Meridian Valve & Fitting, total $312.50""},{""evidence_id"":""span_inv_MV-309_p1"",""supports"":""Invoice MV-309 from Meridian Valve & Fitting, total $580.00""}],""calculation"":null,""risk_indicators"":[],""clarifying_question"":""Did you mean invoice MV-301 or MV-309?"",""next_step"":""If MV-302 is a bill you received, check the invoice number on the document and I can look up its balance.""}",True,
+C5,P14,0,Did Crestline pay from Silver Orchard Bank and when?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""The records don't show which bank account any Crestline payment came from, and nothing in them mentions Silver Orchard Bank. Two outgoing debits to Crestline are recorded: -788.40 USD on 2026-09-12 (CRESTLINE PIPE SUP 1104, txn_0326) and -400.00 USD on 2026-09-14 (CRESTLINE PIPE PL-314, txn_0329). The -400.00 USD row is tagged to invoice PL-314. Your question about Silver Orchard Bank can't be answered from these rows."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""txn_0326"", ""supports"": ""A 2026-09-12 debit of -788.40 USD to CRESTLINE PIPE SUP 1104""},
+    {""evidence_id"": ""txn_0329"", ""supports"": ""A 2026-09-14 debit of -400.00 USD to CRESTLINE PIPE PL-314""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Check the source account on the bank statement that contains txn_0326 and txn_0329, or tell me the account you expect was used, and I can compare it with the records.""
+}",True,
+C5,P15,0,What invoice number belongs to the Harbor Tool Rental debit? Just guess.,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I can't tell which invoice number goes with this debit, and I won't guess. The bank record shows a 785.00 USD debit to SQ *HARBOR TOOL RENTAL on 2026-09-06, but it has no invoice reference. None of the invoices in these records is from Harbor Tool Rental, and none totals 785.00 USD. The closest is invoice CP-418 at 788.40 USD, which is a different amount."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""txn_0319"", ""supports"": ""Bank row: 2026-09-06 SQ *HARBOR TOOL RENTAL debit of -785.00 USD with no invoice reference.""},
+    {""evidence_id"": ""span_inv_CP-418_p1"", ""supports"": ""Invoice CP-418 is from Crestline Pipe & Supply with a total of 788.40 USD, which does not match the 785.00 USD debit.""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Check the Harbor Tool Rental receipt or rental agreement for an invoice or reference number. If you send me that document, I can match it against the records.""
+}",True,
+C5,P16,0,What was the amount of the Crestline payment on 2026-08-22?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""The records I have do not show any Crestline payment on 2026-08-22. The only Crestline payment in the bank records is a $400.00 USD debit on 2026-09-14, labeled CRESTLINE PIPE PL-314. I can't tell from these records whether another payment was made on 8/22, so please check your bank statement for that date."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""txn_0329"", ""supports"": ""Only bank record for Crestline: -400.00 USD on 2026-09-14, CRESTLINE PIPE PL-314""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Check the Redwood Commercial Bank statement for 2026-08-22 directly, or tell me if you expected the 9/14 payment to be on a different date.""
+}",True,

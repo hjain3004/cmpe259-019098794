@@ -1,0 +1,71 @@
+{
+  "doc_id": "inv_RC-3084",
+  "fields": {
+    "vendor_name": {
+      "text": "Redshale Clay & Ceramic Supply",
+      "page": 1
+    },
+    "invoice_number": {
+      "text": "RC-3084",
+      "page": 1
+    },
+    "issue_date": {
+      "text": "08/06/2026",
+      "page": 1
+    },
+    "stated_due_date": {
+      "text": "09/05/2026",
+      "page": 1
+    },
+    "payment_terms": {
+      "text": "Net 30",
+      "page": 1
+    },
+    "reference_or_po": {
+      "text": "PO-6221",
+      "page": 1
+    },
+    "subtotal": {
+      "text": "$720.00",
+      "page": 1
+    },
+    "tax": {
+      "text": "$67.50",
+      "page": 1
+    },
+    "total": {
+      "text": "$787.50",
+      "page": 1
+    },
+    "currency": {
+      "text": "USD",
+      "page": 1
+    },
+    "remit_bank_name": {
+      "text": "Clayfield Sample Bank",
+      "page": 1
+    },
+    "remit_account": {
+      "text": "999900007306",
+      "page": 1
+    },
+    "remit_routing": {
+      "text": "999000017",
+      "page": 1
+    }
+  },
+  "lines": [
+    {
+      "text": "Pottery plaster No. 1, 50 lb bag 8 bag $31.00 $248.00",
+      "page": 1
+    },
+    {
+      "text": "Alumina kiln wash, 10 lb bag 6 bag $24.50 $147.00",
+      "page": 1
+    },
+    {
+      "text": "Canvas wedging table cover 5 each $65.00 $325.00",
+      "page": 1
+    }
+  ]
+}

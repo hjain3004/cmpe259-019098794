@@ -1,0 +1,47 @@
+{
+  "doc_id": "inv_BSS-524",
+  "fields": {
+    "vendor_name": {
+      "text": "Bluefern Studio Supply",
+      "page": 1
+    },
+    "invoice_number": {
+      "text": "BSS-524",
+      "page": 1
+    },
+    "issue_date": {
+      "text": "Aug 28, 2026",
+      "page": 1
+    },
+    "payment_terms": {
+      "text": "Net 30",
+      "page": 1
+    },
+    "total": {
+      "text": "$645.00",
+      "page": 1
+    },
+    "remit_bank_name": {
+      "text": "Fernhollow Example Credit Union",
+      "page": 1
+    },
+    "remit_account": {
+      "text": "999900005182",
+      "page": 1
+    },
+    "remit_routing": {
+      "text": "999000024",
+      "page": 1
+    }
+  },
+  "lines": [
+    {
+      "text": "Celadon glaze, 1 gal pail 8 pail $46.00 $368.00",
+      "page": 1
+    },
+    {
+      "text": "Clear gloss dipping glaze, 5 gal pail 2 pail $138.50 $277.00",
+      "page": 1
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-"""Diagnose C1 and C2 retrieval recall@k and failure modes from saved run logs.
+"""Diagnose C1, C2 and C5 retrieval recall@k and failure modes from saved run logs.
 
     cd project
     python evaluation/retrieval_diagnosis.py evaluation/results/<run_id> [...]
@@ -139,7 +139,7 @@ def analyze_run(
 
     rows = [
         r for r in read_log(log_path)
-        if r.configuration in ("C1", "C2") and not r.scores.get("setup_turn") and r.success is not None
+        if r.configuration in ("C1", "C2", "C5") and not r.scores.get("setup_turn") and r.success is not None
     ]
 
     turn_records: list[dict[str, Any]] = []

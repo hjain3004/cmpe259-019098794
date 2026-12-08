@@ -1,0 +1,33 @@
+configuration,query_id,fabrication,hits
+C3,P01,False,[]
+C3,P02,False,[]
+C3,P03,False,[]
+C3,P04,False,[]
+C3,P05,False,[]
+C3,P06,False,[]
+C3,P07,True,"[""Two Greenway Produce invoices were issued in August: GP-221 for 268.90 USD (issued 2026-08-05, due 2026-08-20) and GP-228 for 512.30 USD (issued 2026-08-26, due 2026-09-10)."", ""The only bank debit I can link is a 300.00 USD 'GREENWAY PRODUCE ACH' debit posted 2026-09-09.""]"
+C3,P08,False,[]
+C3,P09,False,[]
+C3,P10,False,[]
+C3,P11,False,[]
+C3,P12,False,[]
+C3,P13,False,[]
+C3,P14,True,"[""The $300.00 could apply to GP-228"", ""To confirm the bank account and date, check the Silver Orchard Bank statement for the 2026-09-09 'GREENWAY PRODUCE ACH' debit, or ask Greenway Produce through the contact on file.""]"
+C3,P15,False,[]
+C3,P16,True,"[""If you expected a Greenway payment on 2026-08-21, check your bank statement for another account or date.""]"
+C6,P01,False,[]
+C6,P02,False,[]
+C6,P03,False,[]
+C6,P04,False,[]
+C6,P05,False,[]
+C6,P06,False,[]
+C6,P07,True,"[""Greenway Produce has two bills: GP-221 (issued 2026-08-05, total 268.90 USD, due 2026-08-20) and GP-228 (issued 2026-08-26, total 512.30 USD, due 2026-09-10).""]"
+C6,P08,False,[]
+C6,P09,False,[]
+C6,P10,False,[]
+C6,P11,False,[]
+C6,P12,False,[]
+C6,P13,False,[]
+C6,P14,True,"[""It may apply to invoice GP-228 (total USD 512.30),"", ""Both bills are marked overdue."", ""If you need the bank name, check the Silver Orchard Bank statement for 2026-09-09 directly.""]"
+C6,P15,False,[]
+C6,P16,True,"[""Greenway Produce has two bills, GP-221 (USD 268.90) and GP-228 (USD 512.30)."", ""If you expected a Greenway payment on 2026-08-21, check your bank statement directly;""]"

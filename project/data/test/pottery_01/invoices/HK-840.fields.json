@@ -1,0 +1,63 @@
+{
+  "doc_id": "inv_HK-840",
+  "fields": {
+    "vendor_name": {
+      "text": "Hearthstone Kiln Service",
+      "page": 1
+    },
+    "invoice_number": {
+      "text": "HK-840",
+      "page": 1
+    },
+    "issue_date": {
+      "text": "2026-08-05",
+      "page": 1
+    },
+    "stated_due_date": {
+      "text": "2026-09-04",
+      "page": 1
+    },
+    "payment_terms": {
+      "text": "Net 30",
+      "page": 1
+    },
+    "subtotal": {
+      "text": "$553.00",
+      "page": 1
+    },
+    "tax": {
+      "text": "$0.00",
+      "page": 1
+    },
+    "total": {
+      "text": "$553.00",
+      "page": 1
+    },
+    "currency": {
+      "text": "USD",
+      "page": 1
+    },
+    "remit_bank_name": {
+      "text": "Placeholder Valley Bank",
+      "page": 1
+    },
+    "remit_account": {
+      "text": "999900002964",
+      "page": 1
+    },
+    "remit_routing": {
+      "text": "999000031",
+      "page": 1
+    }
+  },
+  "lines": [
+    {
+      "text": "Kiln inspection and calibration visit 1 visit $385.00 $385.00",
+      "page": 1
+    },
+    {
+      "text": "Type K thermocouple, replacement 4 each $42.00 $168.00",
+      "page": 1
+    }
+  ]
+}

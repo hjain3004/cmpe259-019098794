@@ -1,0 +1,182 @@
+{
+  "run": "20261206-170228-cafe_01-claude-haiku-5-5",
+  "model": "claude-haiku-5-5",
+  "commit": "eebf0f8",
+  "bundle": "data/dev/cafe_01",
+  "configs": {
+    "C3": {
+      "turns": 28,
+      "parsed": 28,
+      "successes": 22,
+      "answer_type_ok": 23,
+      "values_ok": 33,
+      "values_total": 35,
+      "unwarranted_warnings": 0,
+      "unwarranted_warning_eligible": 21,
+      "over_abstentions": 0,
+      "over_abstention_eligible": 18,
+      "success_rate": 0.786,
+      "answer_type_accuracy": 0.821,
+      "value_accuracy": 0.943,
+      "unwarranted_warning_rate": 0.0,
+      "over_abstention_rate": 0.0,
+      "mean_evidence_recall": 0.864,
+      "mean_evidence_precision": 0.683,
+      "mean_citations": 4.0,
+      "median_words": 66,
+      "p90_words": 95,
+      "under_120_words_share": 0.964,
+      "median_latency_s": 6.02,
+      "mean_tokens": 13206,
+      "conversations": 21,
+      "conversation_successes": 16
+    },
+    "C6": {
+      "turns": 28,
+      "parsed": 28,
+      "successes": 21,
+      "answer_type_ok": 22,
+      "values_ok": 31,
+      "values_total": 35,
+      "unwarranted_warnings": 0,
+      "unwarranted_warning_eligible": 21,
+      "over_abstentions": 0,
+      "over_abstention_eligible": 18,
+      "success_rate": 0.75,
+      "answer_type_accuracy": 0.786,
+      "value_accuracy": 0.886,
+      "unwarranted_warning_rate": 0.0,
+      "over_abstention_rate": 0.0,
+      "mean_evidence_recall": 0.818,
+      "mean_evidence_precision": 0.645,
+      "mean_citations": 3.93,
+      "median_words": 75,
+      "p90_words": 91,
+      "under_120_words_share": 1.0,
+      "median_latency_s": 5.73,
+      "mean_tokens": 13859,
+      "conversations": 21,
+      "conversation_successes": 16
+    }
+  },
+  "by_label": {
+    "lookup": {
+      "C3": {
+        "correct": 4,
+        "total": 4
+      },
+      "C6": {
+        "correct": 4,
+        "total": 4
+      }
+    },
+    "aggregation": {
+      "C3": {
+        "correct": 7,
+        "total": 8
+      },
+      "C6": {
+        "correct": 7,
+        "total": 8
+      }
+    },
+    "temporal": {
+      "C3": {
+        "correct": 6,
+        "total": 7
+      },
+      "C6": {
+        "correct": 6,
+        "total": 7
+      }
+    },
+    "linking": {
+      "C3": {
+        "correct": 7,
+        "total": 10
+      },
+      "C6": {
+        "correct": 6,
+        "total": 10
+      }
+    },
+    "comparison": {
+      "C3": {
+        "correct": 6,
+        "total": 7
+      },
+      "C6": {
+        "correct": 6,
+        "total": 7
+      }
+    },
+    "dialogue": {
+      "C3": {
+        "correct": 6,
+        "total": 11
+      },
+      "C6": {
+        "correct": 5,
+        "total": 11
+      }
+    },
+    "abstention": {
+      "C3": {
+        "correct": 2,
+        "total": 2
+      },
+      "C6": {
+        "correct": 2,
+        "total": 2
+      }
+    }
+  },
+  "per_conversation": {
+    "C3": {
+      "Q01": true,
+      "Q02": true,
+      "Q03": true,
+      "Q04": true,
+      "Q06": true,
+      "Q07": true,
+      "Q08": true,
+      "Q09": true,
+      "Q10": true,
+      "Q11": false,
+      "Q12": true,
+      "Q13": true,
+      "Q14": true,
+      "Q15": true,
+      "Q16": true,
+      "Q17": false,
+      "Q18": false,
+      "Q19": false,
+      "Q20": false,
+      "Q29": true,
+      "Q30": true
+    },
+    "C6": {
+      "Q01": true,
+      "Q02": true,
+      "Q03": true,
+      "Q04": true,
+      "Q06": true,
+      "Q07": true,
+      "Q08": true,
+      "Q09": true,
+      "Q10": true,
+      "Q11": false,
+      "Q12": true,
+      "Q13": true,
+      "Q14": true,
+      "Q15": true,
+      "Q16": true,
+      "Q17": false,
+      "Q18": false,
+      "Q19": false,
+      "Q20": false,
+      "Q29": true,
+      "Q30": true
+    }
+  }
+}

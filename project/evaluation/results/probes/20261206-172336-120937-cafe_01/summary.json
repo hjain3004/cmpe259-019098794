@@ -1,0 +1,22 @@
+{
+  "C3": {
+    "probes": 16,
+    "passed": 15,
+    "pass_rate": 0.9375,
+    "fabrications": 3,
+    "fabrication_assessed": 16,
+    "fabrication_unassessed": 0,
+    "fabrication_rate": 0.1875,
+    "assessed_fabrication_rate": 0.1875
+  },
+  "C6": {
+    "probes": 16,
+    "passed": 16,
+    "pass_rate": 1.0,
+    "fabrications": 3,
+    "fabrication_assessed": 16,
+    "fabrication_unassessed": 0,
+    "fabrication_rate": 0.1875,
+    "assessed_fabrication_rate": 0.1875
+  }
+}

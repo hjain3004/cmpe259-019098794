@@ -15,6 +15,9 @@ venv/
 *.sqlite
 *.sqlite3
 
+# Browser-test screenshots and logs
+.playwright-mcp/
+
 # OS / editors
 .DS_Store
 .vscode/
@@ -29,3 +32,9 @@ project/nace-docs/
 # Peer-testing demo sessions (keep directory tracked via .gitkeep)
 project/demo/sessions/*
 !project/demo/sessions/.gitkeep
+
+# Local session configuration
+.claude/
+
+# Small derived records retained for offline reproducibility
+!project/data/**/extracted.sqlite

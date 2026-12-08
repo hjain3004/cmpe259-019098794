@@ -35,6 +35,7 @@ class LLMResult:
     tool_calls: list[ToolCall] = field(default_factory=list)
     model: str = ""
     error: str | None = None
+    raw_text: str | None = None  # original provider output when text is normalized
 
 
 class LLM(Protocol):

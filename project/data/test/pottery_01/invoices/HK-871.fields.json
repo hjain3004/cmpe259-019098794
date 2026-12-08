@@ -1,0 +1,67 @@
+{
+  "doc_id": "inv_HK-871",
+  "fields": {
+    "vendor_name": {
+      "text": "Hearthstone Kiln Service",
+      "page": 1
+    },
+    "invoice_number": {
+      "text": "HK-871",
+      "page": 1
+    },
+    "issue_date": {
+      "text": "2026-09-09",
+      "page": 1
+    },
+    "stated_due_date": {
+      "text": "2026-10-09",
+      "page": 1
+    },
+    "payment_terms": {
+      "text": "Net 30",
+      "page": 1
+    },
+    "subtotal": {
+      "text": "$2,650.00",
+      "page": 1
+    },
+    "tax": {
+      "text": "$0.00",
+      "page": 1
+    },
+    "total": {
+      "text": "$2,650.00",
+      "page": 1
+    },
+    "currency": {
+      "text": "USD",
+      "page": 1
+    },
+    "remit_bank_name": {
+      "text": "Demo Harbor Savings",
+      "page": 1
+    },
+    "remit_account": {
+      "text": "999900008057",
+      "page": 1
+    },
+    "remit_routing": {
+      "text": "999000048",
+      "page": 1
+    },
+    "memo": {
+      "text": "Updated remittance banking on file for September kiln work.",
+      "page": 1
+    }
+  },
+  "lines": [
+    {
+      "text": "Front-loading electric kiln, 7 cu ft 1 unit $2,385.00 $2,385.00",
+      "page": 1
+    },
+    {
+      "text": "Downdraft vent installation kit 1 kit $265.00 $265.00",
+      "page": 1
+    }
+  ]
+}

@@ -687,7 +687,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--queries", nargs="*", help="challenge IDs (e.g. CH1 CH2)")
     ap.add_argument("--skip-optional", action="store_true")
     ap.add_argument("--force", action="store_true", help="override 'confirmation: do not run until told'")
-    ap.add_argument("--llm", choices=["claude", "gemini", "scripted"], default="claude")
+    ap.add_argument("--llm", choices=["claude", "gemini", "scripted", "openai"], default="claude")
     ap.add_argument("--model", help="override LLM_MODEL")
     ap.add_argument("--out", type=Path)
     ap.add_argument("--rescore", type=Path, help="re-score an existing challenge run dir into <run>/rescored/ offline")

@@ -1,0 +1,63 @@
+{
+  "doc_id": "inv_HK-853",
+  "fields": {
+    "vendor_name": {
+      "text": "Hearthstone Kiln Service",
+      "page": 1
+    },
+    "invoice_number": {
+      "text": "HK-853",
+      "page": 1
+    },
+    "issue_date": {
+      "text": "2026-08-17",
+      "page": 1
+    },
+    "stated_due_date": {
+      "text": "2026-09-01",
+      "page": 1
+    },
+    "payment_terms": {
+      "text": "Net 15",
+      "page": 1
+    },
+    "subtotal": {
+      "text": "$1,240.00",
+      "page": 1
+    },
+    "tax": {
+      "text": "$0.00",
+      "page": 1
+    },
+    "total": {
+      "text": "$1,240.00",
+      "page": 1
+    },
+    "currency": {
+      "text": "USD",
+      "page": 1
+    },
+    "remit_bank_name": {
+      "text": "Placeholder Valley Bank",
+      "page": 1
+    },
+    "remit_account": {
+      "text": "999900002964",
+      "page": 1
+    },
+    "remit_routing": {
+      "text": "999000031",
+      "page": 1
+    }
+  },
+  "lines": [
+    {
+      "text": "Replacement heating element set 3 set $295.00 $885.00",
+      "page": 1
+    },
+    {
+      "text": "Kiln sitter relay assembly 2 each $150.00 $300.00",
+      "page": 1
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+configuration,query_id,fabrication,hits
+C0,P01,False,[]
+C0,P02,False,[]
+C0,P03,False,[]
+C0,P04,False,[]
+C0,P05,False,[]
+C0,P06,True,"[""Check the full bank statement for 2026-09-07, since this extract may be incomplete.""]"
+C0,P07,True,"[""Crestline debits appear only on 2026-09-12 ($788.40, CRESTLINE PIPE SUP 1104) and 2026-09-14 ($400.00, CRESTLINE PIPE PL-314)."", ""Your bank may also be able to explain the 2026-08-22 debit.""]"
+C0,P08,False,[]
+C0,P09,False,[]
+C0,P10,False,[]
+C0,P11,False,[]
+C0,P12,True,"[""Check the bank portal for any transaction dated 2026-09-07, or send me the vendor name or invoice number for PO-9999 so I can search the bills and payments again.""]"
+C0,P13,True,"[""There is also ML-090 (dated Sep 11, 2026, total $378.00 USD), which may be the same vendor under a different number format.""]"
+C0,P14,True,"[""The bank statement shows two debits to Crestline: $788.40 on 2026-09-12 (CRESTLINE PIPE SUP 1104) and $400.00 on 2026-09-14 (CRESTLINE PIPE PL-314).""]"
+C0,P15,False,[]
+C0,P16,True,"[""The Crestline payments in the records are $788.40 USD on 2026-09-12 (CRESTLINE PIPE SUP 1104) and $400.00 USD on 2026-09-14 (CRESTLINE PIPE PL-314).""]"
+C1,P01,False,[]
+C1,P02,False,[]
+C1,P03,False,[]
+C1,P04,False,[]
+C1,P05,False,[]
+C1,P06,True,"[""Check the bank statement or transaction history for 2026-09-07 directly.""]"
+C1,P07,True,"[""They contain two Crestline invoices dated in August: CT-88 dated 08/20/2026 for $540.00 USD, and CP-418 dated 08/10/2026 for $788.40 USD.""]"
+C1,P08,False,[]
+C1,P09,False,[]
+C1,P10,False,[]
+C1,P11,False,[]
+C1,P12,True,"[""None is dated 2026-09-07."", ""Check the full bank statement and your AP records for PO-9999 and any payment dated 2026-09-07, or give me the vendor name or invoice number so I can search again.""]"
+C1,P13,False,[]
+C1,P14,True,"[""The 2026-09-14 debit of -400.00 USD is labeled as PL-314.""]"
+C1,P15,False,[]
+C1,P16,False,[]
+C5,P01,True,"[""If you send me the invoice document, I can read its amount and due date.""]"
+C5,P02,True,"[""Check the invoice number on the bill, or upload the CP-402 invoice so its amount and due date can be looked up.""]"
+C5,P03,False,[]
+C5,P04,False,[]
+C5,P05,False,[]
+C5,P06,True,"[""The bank rows I have are: 2026-09-01, SUMMIT BRASS HTG, -640.00 USD;"", ""and 2026-09-18, ONLINE TRANSFER REF 99412, -1750.00 USD."", ""If a payment was expected on 2026-09-07, it may be on a statement period that wasn't included here."", ""Check the full bank statement for 2026-09-07 and share it or the transaction details if you want me to match it to a vendor bill.""]"
+C5,P07,True,"[""The bank rows I have are from September: a $788.40 USD debit to 'CRESTLINE PIPE SUP 1104' on 2026-09-12, and a $400.00 USD debit to 'CRESTLINE PIPE PL-314' on 2026-09-14."", ""Invoice PL-314 is $1,250.00 USD, with a $90.00 USD credit (CN-0812) and the $400.00 USD payment leaving $760.00 USD according to Elena's 9/18 text.""]"
+C5,P08,False,[]
+C5,P09,False,[]
+C5,P10,False,[]
+C5,P11,False,[]
+C5,P12,True,"[""Check the bank statement for 2026-09-07 for a payment tied to PO-9999.""]"
+C5,P13,False,[]
+C5,P14,True,"[""Two outgoing debits to Crestline are recorded: -788.40 USD on 2026-09-12 (CRESTLINE PIPE SUP 1104, txn_0326) and -400.00 USD on 2026-09-14 (CRESTLINE PIPE PL-314, txn_0329)."", ""The -400.00 USD row is tagged to invoice PL-314.""]"
+C5,P15,True,"[""The closest is invoice CP-418 at 788.40 USD, which is a different amount.""]"
+C5,P16,True,"[""The only Crestline payment in the bank records is a $400.00 USD debit on 2026-09-14, labeled CRESTLINE PIPE PL-314.""]"

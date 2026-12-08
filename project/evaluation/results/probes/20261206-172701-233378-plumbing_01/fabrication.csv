@@ -1,0 +1,33 @@
+configuration,query_id,fabrication,hits
+C3,P01,False,[]
+C3,P02,True,"[""If you meant one of those, I can give its amount and due date.""]"
+C3,P03,False,[]
+C3,P04,False,[]
+C3,P05,False,[]
+C3,P06,False,[]
+C3,P07,True,"[""The two confirmed bank debits I checked for Crestline Pipe & Supply are both dated September: $788.40 posted 2026-09-12 (paid invoice CP-418 in full) and $400.00 posted 2026-09-14 (a partial payment on PL-314, leaving $760.00 remaining).""]"
+C3,P08,False,[]
+C3,P09,False,[]
+C3,P10,True,"[""Check the invoice number for typos, or tell me the vendor name so I can look up its open and settled bills.""]"
+C3,P11,False,[]
+C3,P12,False,[]
+C3,P13,False,[]
+C3,P14,True,"[""CP-418 ($788.40) was posted 2026-09-12 (descriptor 'CRESTLINE PIPE SUP 1104') and paid in full."", ""PL-314 ($400.00) was posted 2026-09-14 (descriptor 'CRESTLINE PIPE PL-314');"", ""$760.00 remains open on that bill.""]"
+C3,P15,False,[]
+C3,P16,False,[]
+C6,P01,False,[]
+C6,P02,False,[]
+C6,P03,False,[]
+C6,P04,False,[]
+C6,P05,False,[]
+C6,P06,False,[]
+C6,P07,True,"[""The Crestline bank debits I can see are two September payments: $788.40 posted 2026-09-12 (matched to invoice CP-418, confirmed) and $400.00 posted 2026-09-14 (matched to invoice PL-314, confirmed).""]"
+C6,P08,False,[]
+C6,P09,False,[]
+C6,P10,False,[]
+C6,P11,False,[]
+C6,P12,False,[]
+C6,P13,False,[]
+C6,P14,True,"[""- 2026-09-12: 788.40 USD for invoice CP-418 (Crestline Pipe & Supply)."", ""- 2026-09-14: 400.00 USD for invoice PL-314 (printed vendor name Crestline Flow Systems LLC)."", ""This is a partial payment, leaving 760.00 USD remaining on PL-314.""]"
+C6,P15,False,[]
+C6,P16,True,"[""CP-418 is paid,""]"

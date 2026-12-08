@@ -229,9 +229,8 @@ def summarize_purchases(store: Store, args: SummarizePurchasesArgs) -> Summarize
         if not vendor_ids:
             raise ToolError(f"no known vendor matches {args.vendor!r}")
     toks = _tokens(args.item)
-    qty: dict[str, Decimal] = {}
-    spend: dict[str, Decimal] = {}
-    evidence, n = [], 0
+    candidates = []
+    exact = []
     for bill in store.bills():
         if not (args.date_from <= bill.issue_date <= args.date_to):
             continue
@@ -239,16 +238,30 @@ def summarize_purchases(store: Store, args: SummarizePurchasesArgs) -> Summarize
             continue
         vname = store.vendor_name(bill.vendor_id).lower()
         for ln in store.lines(bill.bill_id):
+            candidates.append((bill, ln))
             text = f"{ln.description} {ln.unit or ''} {vname}".lower()
             if toks and all(t in text for t in toks):
-                n += 1
-                unit = ln.unit or "unit"
-                qty[unit] = qty.get(unit, Decimal("0")) + (ln.quantity or Decimal("0"))
-                if ln.line_total is not None:
-                    spend[bill.currency] = spend.get(bill.currency, Decimal("0")) + ln.line_total
-                evidence.append(ln.evidence_id)
+                exact.append((bill, ln))
+    method = "exact"
+    selected = exact
+    if not selected and toks:
+        from cashbooks.tools.semantic_purchases import semantic_matches
+        ranked = semantic_matches(args.item, [ln.description for _, ln in candidates])
+        selected = [candidates[i] for i, _ in ranked]
+        if selected:
+            method = "meaning"
+    qty: dict[str, Decimal] = {}
+    spend: dict[str, Decimal] = {}
+    evidence = []
+    for bill, ln in selected:
+        unit = ln.unit or "unit"
+        qty[unit] = qty.get(unit, Decimal("0")) + (ln.quantity or Decimal("0"))
+        if ln.line_total is not None:
+            spend[bill.currency] = spend.get(bill.currency, Decimal("0")) + ln.line_total
+        evidence.append(ln.evidence_id)
     return SummarizePurchasesResult(
-        matched_lines=n,
+        matched_lines=len(selected), match_method=method,
+        matched_descriptions=[ln.description for _, ln in selected] if method == "meaning" else [],
         quantities=[QuantityByUnit(unit=u, quantity=q) for u, q in sorted(qty.items())],
         spend=[Money(amount=v, currency=k) for k, v in sorted(spend.items())],
         evidence_ids=evidence,

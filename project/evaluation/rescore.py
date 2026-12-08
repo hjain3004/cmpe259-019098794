@@ -66,7 +66,8 @@ def main() -> int:
         gold_entry = gold[r.query_id]
         gold_turns = list(gold_entry.get("turns", []) if isinstance(gold_entry, dict) else gold_entry)
         g = gold_turns[gi] if gi < len(gold_turns) else {}
-        pp = postprocess(r.raw_response, known[r.configuration], default_as_of=as_of) if r.raw_response else None
+        response_text = r.scores.get("normalized_response", r.raw_response)
+        pp = postprocess(response_text, known[r.configuration], default_as_of=as_of) if response_text else None
         resp = pp.response if pp else None
         sc = score_turn(resp, turn.expected, g.get("values", {}), g.get("evidence", []),
                         list(turn.must_not) + list(g.get("must_not", [])))
@@ -74,7 +75,7 @@ def main() -> int:
                 ([f"wording: {w}" for w in pp.wording_flags] if pp else []) + \
                 [f"must_not_identifier: {p}" for p in sc.must_not_hits if _is_identifier(p)] + \
                 [f"skipped_must_not: {p}" for p in sc.must_not_skipped]
-        new = r.model_copy(update={"parsed_ok": resp is not None, "success": sc.success, "scores": sc.to_dict(),
+        new = r.model_copy(update={"parsed_ok": resp is not None, "success": sc.success, "scores": {**sc.to_dict(), **({"normalized_response": response_text} if response_text != r.raw_response else {})},
                                    "notes": "; ".join(notes)})
         changed += int(new.success != r.success)
         write_log([new], out / "log.jsonl")

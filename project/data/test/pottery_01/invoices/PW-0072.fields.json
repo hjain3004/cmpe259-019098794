@@ -1,0 +1,51 @@
+{
+  "doc_id": "inv_PW-0072",
+  "fields": {
+    "vendor_name": {
+      "text": "Parcelwright Packaging Co.",
+      "page": 1
+    },
+    "invoice_number": {
+      "text": "PW-0072",
+      "page": 1
+    },
+    "issue_date": {
+      "text": "Sep 11, 2026",
+      "page": 1
+    },
+    "payment_terms": {
+      "text": "Net 30",
+      "page": 1
+    },
+    "stated_due_date": {
+      "text": "Oct 11, 2026",
+      "page": 1
+    },
+    "total": {
+      "text": "$346.00",
+      "page": 1
+    },
+    "remit_bank_name": {
+      "text": "Sample Orchard Bank",
+      "page": 1
+    },
+    "remit_account": {
+      "text": "999900003619",
+      "page": 1
+    },
+    "remit_routing": {
+      "text": "999000055",
+      "page": 1
+    }
+  },
+  "lines": [
+    {
+      "text": "Corrugated mug mailer, case of 50 5 case $54.20 $271.00",
+      "page": 1
+    },
+    {
+      "text": "Printed fragile tape roll 12 roll $6.25 $75.00",
+      "page": 1
+    }
+  ]
+}

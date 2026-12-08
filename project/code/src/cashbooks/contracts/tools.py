@@ -247,6 +247,8 @@ class SummarizePurchasesResult(Strict):
         "invoice line items (purchases, not stock on hand)"
     )
     matched_lines: int
+    match_method: Literal["exact", "meaning"] = "exact"
+    matched_descriptions: list[str] = Field(default_factory=list)
     quantities: list[QuantityByUnit]
     spend: list[Money]
     evidence_ids: list[EvidenceId]

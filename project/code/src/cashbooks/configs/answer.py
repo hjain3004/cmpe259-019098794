@@ -25,7 +25,7 @@ from cashbooks.store.db import Store
 from cashbooks.tools.registry import run_tool
 
 PROMPTS = Path(__file__).resolve().parents[4] / "prompts"
-PROMPT_VERSION = "answer_system_v2"
+PROMPT_VERSION = "answer_system_v3"
 K = 8          # chosen on the café development scenario (recall@8), then frozen
 MAX_TOOL_CALLS = 6
 
@@ -74,12 +74,32 @@ class ConfigOutput:
     known_evidence: set[str] = field(default_factory=set)
 
 
-def _history(history: list[Turn], question: str, context: str | None) -> list[Message]:
+def dialogue_state_for_question(history: list[Turn], question: str, store: Store | None, as_of: date):
+    from collections import defaultdict
+    from cashbooks.configs.dialogue_state import _RISK_FOLLOWUP
+    state = derive_dialogue_state(history)
+    if store is not None:
+        vendors = defaultdict(set)
+        for bill in store.bills():
+            vendors[bill.invoice_number.upper()].add(bill.vendor_id)
+        state.duplicate_invoices = [number for number, ids in vendors.items() if len(ids) > 1]
+        if _RISK_FOLLOWUP.search(question):
+            from cashbooks.attention import find_attention_items
+            state.attention_invoices = list(dict.fromkeys(
+                item.subject for item in find_attention_items(store, as_of)
+                if item.kind in ("bank_detail_mismatch", "total_mismatch")
+            ))
+    return state
+
+
+def _history(history: list[Turn], question: str, context: str | None,
+             store: Store | None = None, as_of: date | None = None) -> list[Message]:
     msgs: list[Message] = []
     for t in history:
         msgs.append(Message("user", t.user))
         msgs.append(Message("model", t.assistant))
-    state_block = format_state_block(derive_dialogue_state(history), question)
+    state = dialogue_state_for_question(history, question, store, as_of) if as_of else derive_dialogue_state(history)
+    state_block = format_state_block(state, question)
     parts: list[str] = []
     if context is not None:
         parts.append(f"RETRIEVED CONTEXT\n\n{context}")
@@ -99,6 +119,7 @@ class RetrievalConfig:
 
     def __init__(self, name: str, retriever: BM25Retriever, business_name: str, as_of: date, k: int | None = K):
         self.name, self.retriever, self.k = name, retriever, k
+        self.dialogue_store, self.as_of = None, as_of
         self.system = system_prompt(business_name, as_of, tools=False)
         self.known = {c.chunk_id for c in retriever.chunks}
 
@@ -106,10 +127,10 @@ class RetrievalConfig:
         if self.k is None:
             chunks = list(self.retriever.chunks)
         else:
-            state = derive_dialogue_state(history)
+            state = dialogue_state_for_question(history, question, self.dialogue_store, self.as_of)
             augmented_q = retrieval_query_terms(state, question)
             chunks = self.retriever.search_conversation([t.user for t in history] + [augmented_q], k=self.k)
-        res = llm.complete(self.system, _history(history, question, render_context(chunks)))
+        res = llm.complete(self.system, _history(history, question, render_context(chunks), self.dialogue_store, self.as_of))
         ctx = [{"chunk_id": c.chunk_id, "source": c.source} for c in chunks]
         return ConfigOutput(res, ctx, self.known)
 
@@ -119,12 +140,13 @@ class ToolConfig:
 
     def __init__(self, name: str, store: Store, business_name: str, as_of: date):
         self.name, self.store = name, store
+        self.dialogue_store, self.as_of = store, as_of
         self.system = system_prompt(business_name, as_of, tools=True)
         self.tools = [{**t, "input_schema": simplify_schema(t["input_schema"])} for t in tool_definitions()]
         self.known = store.evidence_ids()
 
     def answer(self, llm: LLM, history: list[Turn], question: str) -> ConfigOutput:
-        res = llm.complete_with_tools(self.system, _history(history, question, None), self.tools,
+        res = llm.complete_with_tools(self.system, _history(history, question, None, self.dialogue_store, self.as_of), self.tools,
                                       lambda name, args: run_tool(self.store, name, args), MAX_TOOL_CALLS)
         ctx = [{"tool": c.name, "args": c.args, "result": c.result[:2000]} for c in res.tool_calls]
         return ConfigOutput(res, ctx, self.known)
@@ -148,6 +170,16 @@ def build_configs(bundle: Path, gold_store: Store, extracted_store: Store | None
             out[n] = ToolConfig("C3", extracted_store, business_name, as_of)
         elif n == "C4":
             out[n] = ToolConfig("C4", gold_store, business_name, as_of)
+        elif n == "C5":
+            from cashbooks.configs.hybrid import HybridRetrievalConfig, build_hybrid_retriever  # needs the "rag" extra
+            out[n] = HybridRetrievalConfig("C5", build_hybrid_retriever(bundle), business_name, as_of)
+        elif n == "C6":
+            if extracted_store is None:
+                raise SystemExit("C6 needs extracted records: run evaluation/extract_bundle.py first")
+            from cashbooks.configs.graph import GraphToolConfig  # needs the "graph" extra
+            out[n] = GraphToolConfig("C6", extracted_store, business_name, as_of)
         else:
             raise SystemExit(f"unknown configuration {n}")
+    for cfg in out.values():
+        cfg.dialogue_store = extracted_store or gold_store
     return out

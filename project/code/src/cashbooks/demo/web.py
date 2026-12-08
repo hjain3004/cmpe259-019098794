@@ -87,6 +87,8 @@ CONFIGS = {
     "C1": ("Document search", "Searches raw document passages with BM25 before answering."),
     "C2": ("Record search", "Searches extracted records with BM25 before answering."),
     "C4": ("Tools + checked records", "Reference configuration using hand-verified records instead of extracted records."),
+    "C5": ("Hybrid search + reranking", "Searches the same passages by keyword and by meaning, then reranks them before answering."),
+    "C6": ("Verified workflow", "Checks names and invoice numbers before answering, then checks the reply's numbers against the records."),
 }
 TOOLS = {
     "list_open_bills": ("Find outstanding bills", "Looked up open bills and their due dates."),
@@ -101,25 +103,25 @@ TOOLS = {
 # Single configurable list of tested, passing owner question chips.
 QUESTIONS = [
     {
-        "title": "Two-step check",
-        "question": "Is this safe to pay?",
-        "followup": "The BeanWorks one.",
+        "title": "Should I pay this?",
+        "question": "Is this bill safe to pay?",
+        "followup": "The one from BeanWorks.",
     },
     {
-        "title": "Vendor balance",
-        "question": "How much do I owe Northside?",
+        "title": "What I owe",
+        "question": "How much do I still owe Northside Supplies?",
     },
     {
-        "title": "Bills in order",
-        "question": "List my Greenway bills, oldest first.",
+        "title": "Due soon",
+        "question": "Which bills do I need to pay this week?",
     },
     {
-        "title": "Possible money back",
-        "question": "Did I pay anyone twice?",
+        "title": "Paid twice?",
+        "question": "Did I accidentally pay any bill twice?",
     },
     {
-        "title": "New bank details",
-        "question": "BeanWorks sent BW-771 with new bank details. Is anything off?",
+        "title": "Bank details changed",
+        "question": "BeanWorks says they changed their bank account. Should I be worried?",
     },
 ]
 
@@ -259,10 +261,11 @@ def build_attention_panel(store: Store, as_of: date) -> list[dict]:
             if not bsum:
                 continue
             cmp = compare_vendor_payment_details(store, CompareVendorPaymentDetailsArgs(invoice_number=bsum.invoice_number))
-            doc_acct = cmp.on_document.account_last4 if cmp.on_document and cmp.on_document.account_last4 else "new details"
-            file_acct = cmp.on_file.account_last4 if cmp.on_file and cmp.on_file.account_last4 else "on file"
+            doc_acct = cmp.on_document.account_last4 if cmp.on_document and cmp.on_document.account_last4 else ""
+            file_acct = cmp.on_file.account_last4 if cmp.on_file and cmp.on_file.account_last4 else ""
             sentence = mask_numbers(
-                f"Invoice asks to pay account ending in {doc_acct}, which differs from your {file_acct} record on file."
+                f"The bill asks you to pay account …{doc_acct}, but the account you have on file is …{file_acct}."
+                if doc_acct and file_acct else "The payment details on this bill differ from the ones you have on file."
             )
             amt_txt = format_money_owner(bsum.remaining.amount, bsum.remaining.currency)
             eid = _preferred_proof_id(list(it.evidence_ids), bsum.invoice_number)
@@ -416,6 +419,10 @@ def present_result(result: ChatTurnResult, mode: str) -> dict:
                 args.append(f"{key.replace('_', ' ')}: {mask_numbers(str(call.args[key]))}")
         trace.append({"name": call.name, "title": title, "description": explanation,
                       "details": "; ".join(args), "failed": failed})
+    if result.workflow_path:
+        trace.append({"name": "workflow", "title": "Checks around the answer",
+                      "description": "Steps the verified workflow took for this question.",
+                      "details": " → ".join(result.workflow_path), "failed": False})
     citations = []
     seen = set()
     for c in result.citations:
@@ -433,7 +440,7 @@ def present_result(result: ChatTurnResult, mode: str) -> dict:
         "ok": valid, "config": result.config_name, "mode": mode,
         "kind": kind,
         "badge": RESPONSE_BADGES.get(kind, ""),
-        "answer": mask_numbers(result.answer) if valid else "The assistant did not return a valid answer. Your question has not been answered. Try again or start a new conversation.",
+        "answer": mask_numbers(result.answer) if valid else "Something went wrong. Try asking again, or start a new conversation.",
         "clarifying_question": mask_numbers(result.clarifying_question or ""),
         "next_step": mask_numbers(result.next_step or ""),
         "risks": [mask_numbers(r) for r in result.risk_indicators],
@@ -748,8 +755,12 @@ class DemoService:
     def create(self, config: str) -> str:
         if config not in CONFIGS:
             raise ValueError("Choose a supported configuration.")
-        if config in ("C2", "C3") and not (self.bundle / "extracted.sqlite").is_file():
+        if config in ("C2", "C3", "C6") and not (self.bundle / "extracted.sqlite").is_file():
             raise ValueError("Extracted records are missing. Run extraction before using this configuration.")
+        if config == "C5" and not self.session_factory:
+            from cashbooks.configs.hybrid import INSTALL_HINT, extra_installed
+            if not extra_installed():
+                raise ValueError(INSTALL_HINT)
         if self.session_factory:
             session = self.session_factory(config)
         else:

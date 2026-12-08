@@ -41,6 +41,7 @@ from cashbooks.eval_specs import (
 from cashbooks.scoring import SCORER_VERSION, score_turn, write_log, write_run_outputs
 from cashbooks.store.db import Store
 from cashbooks.store.load_gold import load_gold
+from cashbooks.evaluation_resume import prepare_resume
 
 PROJECT = Path(__file__).resolve().parents[1]
 
@@ -56,6 +57,9 @@ def make_llm(kind: str, model: str | None):
     if kind == "scripted":
         from cashbooks.llm.scripted import ScriptedLLM
         return ScriptedLLM()
+    if kind == "openai":
+        from cashbooks.llm.openai_compat import OpenAICompatLLM
+        return OpenAICompatLLM(model=model)
     if kind == "claude":
         from cashbooks.llm.claude import ClaudeLLM
         return ClaudeLLM(model=model)
@@ -68,7 +72,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("bundle", type=Path)
     ap.add_argument("--configs", nargs="+", default=["C1", "C2", "C3", "C4"])
     ap.add_argument("--queries", nargs="*", help="conversation IDs to run (default: all with gold)")
-    ap.add_argument("--llm", choices=["claude", "gemini", "scripted"], default="claude")
+    ap.add_argument("--llm", choices=["claude", "gemini", "scripted", "openai"], default="claude")
     ap.add_argument("--model", help="override LLM_MODEL")
     ap.add_argument("--queries-file", type=Path, help="query manifest YAML (default evaluation/queries.yaml)")
     ap.add_argument(
@@ -113,6 +117,11 @@ def main(argv: list[str] | None = None) -> int:
     out = a.out or PROJECT / "evaluation" / "results" / run_id
     out.mkdir(parents=True, exist_ok=True)
     commit = git_commit()
+    existing, expected_rows = prepare_resume(out, a.bundle, qpath, gold_path, a.eval_spec,
+                                             a.configs, llm.model, convs, PROMPT_VERSION)
+    if set(existing) == expected_rows and all((out / f).exists() for f in ("summary.json", "summary.md", "course.csv", "metadata.json")):
+        print(f"already complete: {out}")
+        return 0
     rows: list[LogRow] = []
 
     for cname, cfg in configs.items():
@@ -129,9 +138,19 @@ def main(argv: list[str] | None = None) -> int:
                     t_text = str(g.get("text") or turn.text)
                 else:
                     t_text = str(setup_text or turn.text)
+                prior = existing.get((cname, conv.id, ti))
+                if prior is not None:
+                    prior_text = prior.scores.get("normalized_response", prior.raw_response)
+                    pp = postprocess(prior_text, cfg.known, default_as_of=as_of) if prior_text else None
+                    resp = pp.response if pp else None
+                    if turn.scored:
+                        rows.append(prior)
+                    history.append(Turn(t_text, format_turn_assistant(resp, prior_text)))
+                    continue
                 o = cfg.answer(llm, history, t_text)
-                raw = o.result.text
-                pp = postprocess(raw, o.known_evidence, default_as_of=as_of) if raw else None
+                text = o.result.text
+                raw = o.result.raw_text if o.result.raw_text is not None else text
+                pp = postprocess(text, o.known_evidence, default_as_of=as_of) if text else None
                 resp = pp.response if pp else None
                 notes = []
                 if o.result.error:
@@ -146,6 +165,9 @@ def main(argv: list[str] | None = None) -> int:
                 else:
                     scores, success = {"setup_turn": True}, None
                     notes.append("setup turn, not scored")
+                if text != raw and not o.result.error:
+                    scores["normalized_response"] = text
+                    notes.append("extracted_json_response")
                 row = LogRow(
                     query_id=conv.id, turn_index=ti, turn_text=t_text, scenario=a.bundle.name,
                     business_type=biz.get("type", ""), split="dev", configuration=cname,
@@ -160,7 +182,7 @@ def main(argv: list[str] | None = None) -> int:
                 mark = "-" if success is None else ("ok" if success else "FAIL")
                 print(f"{cname} {conv.id} t{ti} {mark:4} {resp.answerability.value if resp else 'unparsed':8} "
                       f"{(resp.answer if resp else raw)[:90]!r}")
-                history.append(Turn(t_text, format_turn_assistant(resp, raw)))
+                history.append(Turn(t_text, format_turn_assistant(resp, text)))
 
     qlabels = {c.id: list(c.labels) for c in suite.conversations}
     lines = write_run_outputs(rows, out, run_id, llm.model, commit, str(a.bundle), [c.id for c in convs],

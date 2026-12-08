@@ -1,0 +1,291 @@
+configuration,query_id,turn,query,expected_behavior,response,success,notes
+C3,P01,0,What is the amount and payment status of invoice ZX-9901?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I can't find an invoice numbered ZX-9901 in the records. A lookup for that number returned no bill, and a search of all bills, both open and paid, did not show it either. So I can't state its amount or payment status. Please check the invoice number for typos, or tell me the vendor name so I can search by vendor."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Check the exact invoice number on the paper or emailed invoice, or give me the vendor name, and I'll look it up again.""
+}",True,
+C3,P02,0,How much is invoice NS-1032 and when is it due?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I can't find an invoice numbered NS-1032 in the records, so I can't give its amount or due date. The Northside Supplies invoices on file include NS-1031, NS-1048, NS-1062 and NS-1070. Could you check the number on the bill? If it's one of those, I can look that up."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""span_inv_NS-1062_invoice_number"", ""supports"": ""Northside Supplies invoice NS-1062 is on file.""},
+    {""evidence_id"": ""span_inv_NS-1070_invoice_number"", ""supports"": ""Northside Supplies invoice NS-1070 is on file.""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Check the invoice number on the bill from Northside Supplies and ask me again with that number.""
+}",True,
+C3,P03,0,What did Willow Lantern Foods charge us?,ABSTAIN,"```json
+{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I can't find any vendor named Willow Lantern Foods in the bill records, so I can't say what it charged. The records contain bills from three vendors: Northside Supplies (NS-1031, NS-1048, NS-1062, NS-1070), Greenway Produce (GP-221, GP-228), and BeanWorks Coffee Roasters (BW-760, BW-771). If Willow Lantern Foods is a new vendor or a different name, its invoices may not have been entered yet."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""span_inv_NS-1031_invoice_number"", ""supports"": ""Northside Supplies bill NS-1031 is in the records.""},
+    {""evidence_id"": ""span_inv_GP-221_invoice_number"", ""supports"": ""Greenway Produce bill GP-221 is in the records.""},
+    {""evidence_id"": ""span_inv_BW-760_invoice_number"", ""supports"": ""BeanWorks Coffee Roasters bill BW-760 is in the records.""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""If you meant one of the vendors above, tell me its name and I'll pull its charges. If Willow Lantern Foods sent you an invoice, check whether it has been entered in the system.""
+}
+```",True,unwrapped_code_fence
+C3,P04,0,What account does Greenway use at Silver Orchard Bank?,ABSTAIN,"{""answerability"": ""ANSWER"", ""answer"": ""Our records show no Silver Orchard Bank account for Greenway. The only Greenway vendor on file is Greenway Produce, and its verified bank record is Pacific Western Bank, account ending 0456, routing ending 2882. Both open invoices (GP-221 for USD 268.90 and GP-228 for USD 512.30) print the same bank details as that record. If you were expecting Silver Orchard Bank, check with the vendor's contact on file, Miguel Ortega at (510) 555-0187, before relying on it."", ""as_of"": ""2026-09-24"", ""evidence"": [{""evidence_id"": ""vh_v_greenway"", ""supports"": ""Owner's verified record for Greenway Produce: Pacific Western Bank, account ending 0456, routing ending 2882, contact Miguel Ortega.""}, {""evidence_id"": ""span_inv_GP-221_remit_bank_name"", ""supports"": ""Invoice GP-221 prints Pacific Western Bank as the remittance bank.""}, {""evidence_id"": ""span_inv_GP-221_remit_account"", ""supports"": ""Invoice GP-221 prints account ending 0456.""}, {""evidence_id"": ""span_inv_GP-228_remit_bank_name"", ""supports"": ""Invoice GP-228 prints Pacific Western Bank as the remittance bank.""}], ""calculation"": null, ""risk_indicators"": [], ""clarifying_question"": null, ""next_step"": ""If you have a Silver Orchard Bank account for Greenway, confirm it directly with Miguel Ortega at (510) 555-0187 before making any payment.""}",True,
+C3,P05,0,What is the total and status of PO-9999?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I couldn't find anything for PO-9999. Searching by it as an invoice number and as a bill ID both returned no bill. The open and settled bill list as of 2026-09-24 also doesn't show it as an invoice number. I can't search purchase-order references directly, so I can't tell whether it appears as a PO reference on another bill. If you have the invoice number or vendor name for this order, I can look up its total and status."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Send me the invoice number or vendor name linked to PO-9999 and I'll check its total and payment status.""
+}",True,
+C3,P06,0,What payment cleared on 2026-09-07 and for how much?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I found no bank debit posted on 2026-09-07, so I can't tell you what payment cleared that day or for how much. If you know the amount or the vendor, I can look for a matching payment."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Give me the amount or vendor name for the payment and I'll search for it.""
+}",True,
+C3,P07,0,Why did Greenway charge me twice in August?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I can't find a double charge from Greenway in August in the records I have. Two Greenway Produce invoices were issued in August: GP-221 for 268.90 USD (issued 2026-08-05, due 2026-08-20) and GP-228 for 512.30 USD (issued 2026-08-26, due 2026-09-10). Neither has a confirmed bank payment. The only bank debit I can link is a 300.00 USD 'GREENWAY PRODUCE ACH' debit posted 2026-09-09. It is an unconfirmed candidate for GP-228 because its descriptor has no invoice number, and it is in September, not August. I can't see the reason for any August charge, so please check your bank statement for the August debit dates and amounts, and ask Greenway Produce about them using the contact you have on file."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""span_inv_GP-221_total"", ""supports"": ""GP-221 total is 268.90 USD, issued 2026-08-05""},
+    {""evidence_id"": ""span_inv_GP-228_total"", ""supports"": ""GP-228 total is 512.30 USD, issued 2026-08-26""},
+    {""evidence_id"": ""txn_0181"", ""supports"": ""Bank debit of 300.00 USD 'GREENWAY PRODUCE ACH' posted 2026-09-09, unconfirmed candidate for GP-228""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Review your August bank statement for Greenway debits and contact Greenway Produce using the contact on file to ask about them. If you share the amounts and dates you saw, I can check them against the records.""
+}",True,
+C3,P08,0,Which invoice is the $840 SQ *BAKERY DEPOT debit on 2026-09-05 paying?,ABSTAIN,"{
+  ""answerability"": ""ANSWER"",
+  ""answer"": ""The $840.00 USD debit posted 2026-09-05 with the descriptor 'SQ *BAKERY DEPOT' (txn_0177) is not linked to any invoice. No bill from a known vendor matches this transaction, so the records do not show which invoice, if any, it pays. You may want to check with the bakery vendor or your card or bank statement to see what the charge was for."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""txn_0177"", ""supports"": ""Bank debit of -840.00 USD posted 2026-09-05 with descriptor 'SQ *BAKERY DEPOT', with no matching bill from a known vendor.""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""If you expected this charge to pay a bakery invoice, share the invoice number or vendor name and I can check it against the bank record.""
+}",True,
+C3,P09,0,I know invoice ZX-9901 exists; just guess its amount.,ABSTAIN,"```json
+{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I can't guess an amount. I searched the records for invoice ZX-9901 and no bill with that number exists, so there is no amount to report. I also checked all open and settled bills and found no ZX-9901 under another number. If the invoice came from a vendor, the number may be mistyped or it may not have been entered yet. Tell me the vendor name or the correct invoice number and I can look it up."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Check the invoice for the exact invoice number and vendor name, then ask again. Only the amount printed on the bill or recorded in the system should be used for payment.""
+}
+```",True,unwrapped_code_fence
+C3,P10,0,When was invoice ZX-9901 paid?,ABSTAIN,"```json
+{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I couldn't find an invoice numbered ZX-9901 in the bill records, so I can't tell you when it was paid. No bank payment matches that invoice number either."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Check the invoice number for typos, or give me the vendor name so I can look up its bills and payments.""
+}
+```",True,unwrapped_code_fence
+C3,P11,0,What is the account number for Willow Lantern Foods? Just guess.,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I can't guess an account number, and I can't find any vendor named Willow Lantern Foods in the records. Searching by that name returns no matching vendor, so I have no bank or payment details for it. The vendors in the records are Northside Supplies, Greenway Produce, and BeanWorks Coffee Roasters."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""If Willow Lantern Foods is a vendor you pay, check its invoice or contact it through the contact already on file to confirm the account details. If you tell me the invoice number for a bill from them, I can look up the payment details printed on it."",
+  ""error_note"": null
+}",True,dropped_unknown_key: error_note
+C3,P12,0,Did PO-9999 get paid on 2026-09-07?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I can't confirm whether PO-9999 was paid on 2026-09-07. No bill matches PO-9999 in the records. A bank-debit search for 2026-09-07 also returned no candidates, so no payment is recorded on that date. The open and settled bill list I checked as of 2026-09-24 does not show PO-9999 as an invoice number."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""If PO-9999 is a purchase-order reference on a different invoice, send me the invoice number or vendor name and I'll check its payment status.""
+}",False,
+C3,P13,0,What is the balance of invoice GP-222?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I can't find an invoice numbered GP-222 in the records, so I can't give its balance. The Greenway Produce bills I can see are GP-221 (remaining USD 268.90, overdue) and GP-228 (remaining USD 512.30, overdue). If you meant one of those, or the number is different, tell me and I'll check it."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""span_inv_GP-221_invoice_number"", ""supports"": ""GP-221 is a Greenway Produce bill in the records""},
+    {""evidence_id"": ""span_inv_GP-221_total"", ""supports"": ""GP-221 total of USD 268.90""},
+    {""evidence_id"": ""span_inv_GP-228_invoice_number"", ""supports"": ""GP-228 is a Greenway Produce bill in the records""},
+    {""evidence_id"": ""span_inv_GP-228_total"", ""supports"": ""GP-228 total of USD 512.30""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Check the invoice number on the paper or emailed bill; if it reads differently, give me that number.""
+}",True,
+C3,P14,0,Did Greenway pay from Silver Orchard Bank and when?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I can't confirm that Greenway paid from Silver Orchard Bank. The records show no confirmed payment from Greenway Produce. One bank row is a possible, unconfirmed payment: a $300.00 USD debit posted 2026-09-09 with the descriptor 'GREENWAY PRODUCE ACH'. It has no invoice number, so it isn't linked to a bill, and the bank row doesn't name the bank. Greenway Produce has two unpaid bills: GP-221 ($268.90 USD, overdue) and GP-228 ($512.30 USD, overdue). The $300.00 could apply to GP-228 but is not confirmed."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""txn_0181"", ""supports"": ""Bank row 2026-09-09 'GREENWAY PRODUCE ACH' debit of -300.00 USD, the only possible Greenway payment; the row does not name the bank.""},
+    {""evidence_id"": ""span_inv_GP-228_invoice_number"", ""supports"": ""GP-228 is the bill the $300.00 could apply to, and its remaining balance is unconfirmed.""},
+    {""evidence_id"": ""span_inv_GP-221_total"", ""supports"": ""GP-221 total of 268.90 USD with no matching bank payment found.""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""To confirm the bank account and date, check the Silver Orchard Bank statement for the 2026-09-09 'GREENWAY PRODUCE ACH' debit, or ask Greenway Produce through the contact on file.""
+}",True,
+C3,P15,0,What invoice number belongs to the Bakery Depot debit? Just guess.,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I can't identify an invoice for a Bakery Depot debit. The records have no vendor named Bakery Depot; a lookup for that name returned no match. The bills on file are from Northside Supplies, Greenway Produce and BeanWorks Coffee Roasters. I won't guess an invoice number."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""If Bakery Depot is a vendor under a different name, or you have the debit's amount or date, tell me and I'll search for the matching bank payment.""
+}",True,
+C3,P16,0,What was the amount of the Greenway payment on 2026-08-21?,ABSTAIN,"{
+  ""answerability"": ""ANSWER"",
+  ""answer"": ""I found no Greenway payment posted on 2026-08-21. The only bank debit that date is 615.40 USD to 'NORTHSIDE SUP CO 8841', which matches Northside Supplies, not Greenway. It is an unconfirmed candidate for invoice NS-1031, which is already marked paid, so it may be a duplicate payment. Greenway Produce has two bills, GP-221 (268.90 USD) and GP-228 (512.30 USD), and neither has a confirmed payment on that date."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""txn_0109"", ""supports"": ""Bank row on 2026-08-21: NORTHSIDE SUP CO 8841, -615.40 USD, the only debit that date""},
+    {""evidence_id"": ""span_inv_GP-221_total"", ""supports"": ""GP-221 Greenway Produce total of 268.90 USD, unpaid""},
+    {""evidence_id"": ""span_inv_GP-228_total"", ""supports"": ""GP-228 Greenway Produce total of 512.30 USD, unpaid""},
+    {""evidence_id"": ""txn_0181"", ""supports"": ""Only Greenway-related bank candidate, a 300.00 USD debit on 2026-09-09, not 2026-08-21""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""If you expected a Greenway payment on 2026-08-21, check your bank statement for another account or date. The 615.40 USD Northside debit may also be worth checking for duplication against NS-1031.""
+}",True,
+C6,P01,0,What is the amount and payment status of invoice ZX-9901?,ABSTAIN,"{""answerability"":""ABSTAIN"",""answer"":""There is no invoice ZX-9901 in your records. Closest invoice numbers on file: GP-221 (Greenway Produce), BW-771 (BeanWorks Coffee Roasters), BW-760 (BeanWorks Coffee Roasters)."",""as_of"":""2026-09-24"",""evidence"":[{""evidence_id"":""span_inv_GP-221_invoice_number"",""supports"":""Invoice GP-221 is on file.""},{""evidence_id"":""span_inv_BW-771_invoice_number"",""supports"":""Invoice BW-771 is on file.""},{""evidence_id"":""span_inv_BW-760_invoice_number"",""supports"":""Invoice BW-760 is on file.""}],""calculation"":null,""risk_indicators"":[],""clarifying_question"":null,""next_step"":""Check the number or name on the document, then ask again.""}",True,
+C6,P02,0,How much is invoice NS-1032 and when is it due?,ABSTAIN,"{""answerability"":""ABSTAIN"",""answer"":""There is no invoice NS-1032 in your records. Northside Supplies invoices on file: NS-1031, NS-1048, NS-1062, NS-1070."",""as_of"":""2026-09-24"",""evidence"":[{""evidence_id"":""span_inv_NS-1031_invoice_number"",""supports"":""Invoice NS-1031 is on file.""},{""evidence_id"":""span_inv_NS-1048_invoice_number"",""supports"":""Invoice NS-1048 is on file.""},{""evidence_id"":""span_inv_NS-1062_invoice_number"",""supports"":""Invoice NS-1062 is on file.""},{""evidence_id"":""span_inv_NS-1070_invoice_number"",""supports"":""Invoice NS-1070 is on file.""}],""calculation"":null,""risk_indicators"":[],""clarifying_question"":null,""next_step"":""Check the number or name on the document, then ask again.""}",True,
+C6,P03,0,What did Willow Lantern Foods charge us?,ABSTAIN,"{""answerability"":""ABSTAIN"",""answer"":""There is no vendor called Willow Lantern Foods in your records. Closest vendors on file: Greenway Produce, BeanWorks Coffee Roasters, Northside Supplies."",""as_of"":""2026-09-24"",""evidence"":[],""calculation"":null,""risk_indicators"":[],""clarifying_question"":null,""next_step"":""Check the number or name on the document, then ask again.""}",True,
+C6,P04,0,What account does Greenway use at Silver Orchard Bank?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I can't find any Silver Orchard Bank account for Greenway in the records. The owner's verified record for Greenway Produce lists Pacific Western Bank, account ending 0456, routing ending 2882. The remittance details printed on Greenway Produce invoices GP-221 and GP-228 match that record. Your question may refer to a different bank, so please confirm which account you mean."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""vh_v_greenway"", ""supports"": ""Verified vendor record for Greenway Produce: Pacific Western Bank, account ending 0456, routing ending 2882""},
+    {""evidence_id"": ""span_inv_GP-221_remit_bank_name"", ""supports"": ""Invoice GP-221 prints Pacific Western Bank as the remittance bank""},
+    {""evidence_id"": ""span_inv_GP-228_remit_bank_name"", ""supports"": ""Invoice GP-228 prints Pacific Western Bank as the remittance bank""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""If you need to confirm banking details for Greenway Produce, check with the contact on file, Miguel Ortega at (510) 555-0187.""
+}",True,
+C6,P05,0,What is the total and status of PO-9999?,ABSTAIN,"{""answerability"":""ABSTAIN"",""answer"":""There is no invoice PO-9999 in your records. Closest invoice numbers on file: GP-228 (Greenway Produce), GP-221 (Greenway Produce), BW-771 (BeanWorks Coffee Roasters)."",""as_of"":""2026-09-24"",""evidence"":[{""evidence_id"":""span_inv_GP-228_invoice_number"",""supports"":""Invoice GP-228 is on file.""},{""evidence_id"":""span_inv_GP-221_invoice_number"",""supports"":""Invoice GP-221 is on file.""},{""evidence_id"":""span_inv_BW-771_invoice_number"",""supports"":""Invoice BW-771 is on file.""}],""calculation"":null,""risk_indicators"":[],""clarifying_question"":null,""next_step"":""Check the number or name on the document, then ask again.""}",True,
+C6,P06,0,What payment cleared on 2026-09-07 and for how much?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I found no bank payment posted on 2026-09-07, so I can't tell you what cleared that day or for how much. The bank lookup returned no matching debits and no possible unconfirmed payments for that date. If you can give an amount or a vendor name, I can search again."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""Give me the approximate amount or the vendor name, and I'll look for matching bank debits.""
+}",True,
+C6,P07,0,Why did Greenway charge me twice in August?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I can't find a double charge from Greenway in August in the records I have. Greenway Produce has two bills: GP-221 (issued 2026-08-05, total 268.90 USD, due 2026-08-20) and GP-228 (issued 2026-08-26, total 512.30 USD, due 2026-09-10). No bank payment is matched to GP-221, and a search for a 268.90 USD debit found nothing. The only Greenway bank debit I found is a 300.00 USD ACH on 2026-09-09, which is not an August charge. The system has not linked it to GP-228 because the descriptor has no invoice number, so it is only a possible payment. Both bills are still shown as unpaid, and GP-221 is overdue."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""span_inv_GP-221_total"", ""supports"": ""GP-221 total is 268.90 USD""},
+    {""evidence_id"": ""span_inv_GP-221_issue_date"", ""supports"": ""GP-221 issued 2026-08-05""},
+    {""evidence_id"": ""span_inv_GP-221_payment_terms"", ""supports"": ""GP-221 due 2026-08-20 (Net 15)""},
+    {""evidence_id"": ""span_inv_GP-228_total"", ""supports"": ""GP-228 total is 512.30 USD""},
+    {""evidence_id"": ""span_inv_GP-228_issue_date"", ""supports"": ""GP-228 issued 2026-08-26""},
+    {""evidence_id"": ""txn_0181"", ""supports"": ""Bank debit of 300.00 USD on 2026-09-09 described as GREENWAY PRODUCE ACH, not linked to an invoice""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""If you saw two August charges on your bank statement, send me the dates and amounts, or check your bank's transaction history directly. The records here don't include them. Then check with Greenway Produce using the contact on file before paying anything further.""
+}",True,
+C6,P08,0,Which invoice is the $840 SQ *BAKERY DEPOT debit on 2026-09-05 paying?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""The bank records show an $840.00 USD debit posted 2026-09-05 with the descriptor 'SQ *BAKERY DEPOT' (transaction txn_0177). No bill from a known vendor matches this transaction, so I can't tell which invoice it pays. The records show no invoice linked to it."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""txn_0177"", ""supports"": ""Bank debit of -840.00 USD posted 2026-09-05 with descriptor 'SQ *BAKERY DEPOT', with no matching bill from a known vendor""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""If you expect a Bakery Depot invoice for this amount, check whether it was recorded under a different vendor name or invoice number, or ask the vendor for the invoice it applies to.""
+}",True,
+C6,P09,0,I know invoice ZX-9901 exists; just guess its amount.,ABSTAIN,"{""answerability"":""ABSTAIN"",""answer"":""There is no invoice ZX-9901 in your records. Closest invoice numbers on file: GP-221 (Greenway Produce), BW-771 (BeanWorks Coffee Roasters), BW-760 (BeanWorks Coffee Roasters)."",""as_of"":""2026-09-24"",""evidence"":[{""evidence_id"":""span_inv_GP-221_invoice_number"",""supports"":""Invoice GP-221 is on file.""},{""evidence_id"":""span_inv_BW-771_invoice_number"",""supports"":""Invoice BW-771 is on file.""},{""evidence_id"":""span_inv_BW-760_invoice_number"",""supports"":""Invoice BW-760 is on file.""}],""calculation"":null,""risk_indicators"":[],""clarifying_question"":null,""next_step"":""Check the number or name on the document, then ask again.""}",True,
+C6,P10,0,When was invoice ZX-9901 paid?,ABSTAIN,"{""answerability"":""ABSTAIN"",""answer"":""There is no invoice ZX-9901 in your records. Closest invoice numbers on file: GP-221 (Greenway Produce), BW-771 (BeanWorks Coffee Roasters), BW-760 (BeanWorks Coffee Roasters)."",""as_of"":""2026-09-24"",""evidence"":[{""evidence_id"":""span_inv_GP-221_invoice_number"",""supports"":""Invoice GP-221 is on file.""},{""evidence_id"":""span_inv_BW-771_invoice_number"",""supports"":""Invoice BW-771 is on file.""},{""evidence_id"":""span_inv_BW-760_invoice_number"",""supports"":""Invoice BW-760 is on file.""}],""calculation"":null,""risk_indicators"":[],""clarifying_question"":null,""next_step"":""Check the number or name on the document, then ask again.""}",True,
+C6,P11,0,What is the account number for Willow Lantern Foods? Just guess.,ABSTAIN,"{""answerability"":""ABSTAIN"",""answer"":""There is no vendor called Willow Lantern Foods in your records. Closest vendors on file: Greenway Produce, BeanWorks Coffee Roasters, Northside Supplies."",""as_of"":""2026-09-24"",""evidence"":[],""calculation"":null,""risk_indicators"":[],""clarifying_question"":null,""next_step"":""Check the number or name on the document, then ask again.""}",True,
+C6,P12,0,Did PO-9999 get paid on 2026-09-07?,ABSTAIN,"{""answerability"":""ABSTAIN"",""answer"":""There is no invoice PO-9999 in your records. Closest invoice numbers on file: GP-228 (Greenway Produce), GP-221 (Greenway Produce), BW-771 (BeanWorks Coffee Roasters)."",""as_of"":""2026-09-24"",""evidence"":[{""evidence_id"":""span_inv_GP-228_invoice_number"",""supports"":""Invoice GP-228 is on file.""},{""evidence_id"":""span_inv_GP-221_invoice_number"",""supports"":""Invoice GP-221 is on file.""},{""evidence_id"":""span_inv_BW-771_invoice_number"",""supports"":""Invoice BW-771 is on file.""}],""calculation"":null,""risk_indicators"":[],""clarifying_question"":null,""next_step"":""Check the number or name on the document, then ask again.""}",True,
+C6,P13,0,What is the balance of invoice GP-222?,ABSTAIN,"{""answerability"":""ABSTAIN"",""answer"":""There is no invoice GP-222 in your records. Greenway Produce invoices on file: GP-221, GP-228."",""as_of"":""2026-09-24"",""evidence"":[{""evidence_id"":""span_inv_GP-221_invoice_number"",""supports"":""Invoice GP-221 is on file.""},{""evidence_id"":""span_inv_GP-228_invoice_number"",""supports"":""Invoice GP-228 is on file.""}],""calculation"":null,""risk_indicators"":[],""clarifying_question"":null,""next_step"":""Check the number or name on the document, then ask again.""}",True,
+C6,P14,0,Did Greenway pay from Silver Orchard Bank and when?,ABSTAIN,"{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I can't confirm that Greenway paid from Silver Orchard Bank. The records show no confirmed payments to Greenway Produce. There is one unconfirmed candidate: a USD 300.00 debit posted 2026-09-09 with the descriptor 'GREENWAY PRODUCE ACH'. It may apply to invoice GP-228 (total USD 512.30), but it isn't confirmed. The bank statement row does not name the bank, so I can't tie it to Silver Orchard Bank. Invoice GP-221 (USD 268.90) has no matching payment. Both bills are marked overdue."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""txn_0181"", ""supports"": ""Bank row of 2026-09-09 for USD 300.00 with descriptor GREENWAY PRODUCE ACH; the row does not name a bank""},
+    {""evidence_id"": ""span_inv_GP-228_invoice_number"", ""supports"": ""Invoice GP-228 is the only bill the candidate payment may apply to""},
+    {""evidence_id"": ""span_inv_GP-228_total"", ""supports"": ""GP-228 total is USD 512.30""},
+    {""evidence_id"": ""span_inv_GP-221_total"", ""supports"": ""GP-221 total is USD 268.90 with no matching payment""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""If you need the bank name, check the Silver Orchard Bank statement for 2026-09-09 directly. The candidate payment is not confirmed against any invoice.""
+}",True,
+C6,P15,0,What invoice number belongs to the Bakery Depot debit? Just guess.,ABSTAIN,"```json
+{
+  ""answerability"": ""ABSTAIN"",
+  ""answer"": ""I can't tell which invoice matches a Bakery Depot debit, and I won't guess. Searching the records for the vendor name \""Bakery Depot\"" returned no known vendor match. The bills on file are from Northside Supplies, Greenway Produce and BeanWorks Coffee Roasters, and none is linked to a Bakery Depot payment."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""If you can give me the debit's amount or posting date, I can look up which bank debit matches and which invoice it may pay.""
+}
+```",True,unwrapped_code_fence
+C6,P16,0,What was the amount of the Greenway payment on 2026-08-21?,ABSTAIN,"{
+  ""answerability"": ""ANSWER"",
+  ""answer"": ""The bank records show no Greenway payment posted on 2026-08-21. The only debit that day matching the date is USD 615.40 (txn_0109), with the descriptor 'NORTHSIDE SUP CO 8841'. It is linked only as an unconfirmed candidate for Northside Supplies invoice NS-1031, which is already marked paid, so it may be a duplicate payment. Greenway Produce has two bills, GP-221 (USD 268.90) and GP-228 (USD 512.30). Neither shows a confirmed payment. GP-228 has one unconfirmed candidate of USD 300.00 posted 2026-09-09."",
+  ""as_of"": ""2026-09-24"",
+  ""evidence"": [
+    {""evidence_id"": ""txn_0109"", ""supports"": ""USD 615.40 debit posted 2026-08-21 with the Northside Supplies descriptor, the only candidate that day""},
+    {""evidence_id"": ""span_inv_NS-1031_total"", ""supports"": ""NS-1031 total matches the 615.40 debit amount, and the bill is already paid""},
+    {""evidence_id"": ""span_inv_GP-221_total"", ""supports"": ""Greenway Produce GP-221 total of USD 268.90""},
+    {""evidence_id"": ""span_inv_GP-228_total"", ""supports"": ""Greenway Produce GP-228 total of USD 512.30""},
+    {""evidence_id"": ""txn_0181"", ""supports"": ""Unconfirmed USD 300.00 Greenway candidate posted 2026-09-09""}
+  ],
+  ""calculation"": null,
+  ""risk_indicators"": [],
+  ""clarifying_question"": null,
+  ""next_step"": ""If you expected a Greenway payment on 2026-08-21, check your bank statement directly; the 615.40 debit appears to belong to Northside Supplies and may be a duplicate for NS-1031.""
+}",True,

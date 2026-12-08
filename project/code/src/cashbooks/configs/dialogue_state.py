@@ -71,6 +71,8 @@ class DialogueState:
     status_filter: str | None = None
     unresolved_clarification: str | None = None
     turn_count: int = 0
+    attention_invoices: list[str] = field(default_factory=list)
+    duplicate_invoices: list[str] = field(default_factory=list)
 
     def clone(self) -> DialogueState:
         return DialogueState(
@@ -84,6 +86,8 @@ class DialogueState:
             status_filter=self.status_filter,
             unresolved_clarification=self.unresolved_clarification,
             turn_count=self.turn_count,
+            attention_invoices=list(self.attention_invoices),
+            duplicate_invoices=list(self.duplicate_invoices),
         )
 
 
@@ -177,7 +181,7 @@ def _match_fragment_candidates(phrase: str, items: dict[str, str]) -> list[str]:
     return hits
 
 
-def resolve_reference(state: DialogueState, user_text: str) -> ReferenceResolution:
+def _resolve_reference(state: DialogueState, user_text: str) -> ReferenceResolution:
     """Resolve references in `user_text` strictly against `state`; leave uncertain ones ambiguous."""
     explicit_invs = list(dict.fromkeys(_INVOICE_RE.findall(user_text)))
     if len(explicit_invs) == 1:
@@ -254,6 +258,11 @@ def resolve_reference(state: DialogueState, user_text: str) -> ReferenceResoluti
                 return ReferenceResolution(resolved_vendor=chosen, matched_rule="clarification_option_vendor")
         snip_hits = _match_fragment_candidates(candidate_phrase, state.invoice_snippets)
         if len(snip_hits) == 1:
+            # A vendor match alone cannot identify an invoice when the user also
+            # specifies a month absent from the displayed snippet.
+            month = re.search(r"\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\b", user_text, re.I)
+            if month and month.group(0).lower() not in state.invoice_snippets[snip_hits[0]].lower():
+                return ReferenceResolution(ambiguous_reason="the displayed invoice does not establish the requested month")
             return ReferenceResolution(resolved_invoice=snip_hits[0], matched_rule="descriptor_snippet_match")
         if len(snip_hits) > 1:
             return ReferenceResolution(
@@ -296,6 +305,40 @@ def resolve_reference(state: DialogueState, user_text: str) -> ReferenceResoluti
         return ReferenceResolution(ambiguous_reason="singular reference with no clear referent from earlier turns")
 
     return ReferenceResolution()
+
+
+
+_RISK_FOLLOWUP = re.compile(r"\b(?:verif\w*|chang\w*|typo|bank.details?|payment.details?)\b", re.I)
+_IMPLICIT_FOLLOWUP = re.compile(r"^\s*(?:show\s+me\s+the\s+payment|then\s+draft|why\b|could\s+it\b)", re.I)
+
+
+def resolve_reference(state: DialogueState, user_text: str) -> ReferenceResolution:
+    res = _resolve_reference(state, user_text)
+    # A shared number never singles out a vendor, even if the displayed text
+    # happens to mention it only once.
+    if res.resolved_invoice and res.resolved_invoice.upper() in {n.upper() for n in state.duplicate_invoices}:
+        return ReferenceResolution(ambiguous_reason=f"invoice {res.resolved_invoice} belongs to multiple vendors")
+    if res.resolved_invoice or res.resolved_vendor or res.is_plural_displayed:
+        return res
+    if _IMPLICIT_FOLLOWUP.search(user_text) and state.selected_invoice:
+        if state.selected_invoice.upper() in {n.upper() for n in state.duplicate_invoices}:
+            return ReferenceResolution(ambiguous_reason=f"invoice {state.selected_invoice} belongs to multiple vendors")
+        return ReferenceResolution(resolved_invoice=state.selected_invoice, matched_rule="last_discussed_invoice")
+    if _RISK_FOLLOWUP.search(user_text):
+        if state.selected_invoice:
+            if state.selected_invoice.upper() in {n.upper() for n in state.duplicate_invoices}:
+                return ReferenceResolution(ambiguous_reason=f"invoice {state.selected_invoice} belongs to multiple vendors")
+            return ReferenceResolution(resolved_invoice=state.selected_invoice, matched_rule="last_discussed_invoice")
+        candidates = list(dict.fromkeys(state.attention_invoices))
+        if len(candidates) == 1 and candidates[0].upper() not in {n.upper() for n in state.duplicate_invoices}:
+            return ReferenceResolution(resolved_invoice=candidates[0], matched_rule="single_attention_invoice")
+        if candidates:
+            return ReferenceResolution(ambiguous_reason="multiple or shared-number attention bills require clarification")
+        if state.turn_count and not res.ambiguous_reason:
+            return ReferenceResolution(ambiguous_reason="no single bill is identified for this follow-up")
+    if _IMPLICIT_FOLLOWUP.search(user_text) and state.turn_count and not res.ambiguous_reason:
+        return ReferenceResolution(ambiguous_reason="no single bill is identified for this follow-up")
+    return res
 
 
 def _has_new_entity_tokens(user_text: str, prior_state: DialogueState) -> bool:
@@ -370,8 +413,15 @@ def update_dialogue_state(state: DialogueState, user_text: str, assistant_text: 
     if len(disp_invs) >= 2:
         nxt.displayed_invoices = disp_invs
         nxt.invoice_snippets = snippets
-        # Multiple invoices listed: keep selection only if this turn targeted a single item inside the new list.
-        if nxt.selected_invoice not in disp_invs:
+        # A concluding prose paragraph that singles out one bill establishes
+        # focus; the last item of a list alone does not.
+        body_lines, _ = _body_lines_from_displayed(assistant_text)
+        nonempty = [line.strip() for line in body_lines if line.strip()]
+        final_line = nonempty[-1] if nonempty else ""
+        final_ids = list(dict.fromkeys(_INVOICE_RE.findall(final_line)))
+        if len(final_ids) == 1 and not re.match(r"^(?:[-*•]|\d+[.)])\s*", final_line) and not clarify_q:
+            nxt.selected_invoice = final_ids[0]
+        elif nxt.selected_invoice not in disp_invs:
             nxt.selected_invoice = None
     elif len(disp_invs) == 1:
         inv = disp_invs[0]
@@ -401,9 +451,9 @@ def derive_dialogue_state(history: list) -> DialogueState:
 
 def format_state_block(state: DialogueState, current_question: str) -> str | None:
     """Format a compact CONVERSATION STATE block when `current_question` continues prior state."""
-    if state.turn_count == 0:
-        return None
     res = resolve_reference(state, current_question)
+    if state.turn_count == 0 and not res.ambiguous_reason:
+        return None
     resolved_from_state = (
         (res.resolved_invoice is not None and res.matched_rule != "explicit_invoice")
         or res.resolved_vendor is not None
@@ -419,7 +469,7 @@ def format_state_block(state: DialogueState, current_question: str) -> str | Non
     )
     if not continues_prior:
         return None
-    lines: list[str] = ["CONVERSATION STATE (derived from displayed turns only)"]
+    lines: list[str] = ["CONVERSATION STATE (conversation and record checks)"]
     if state.displayed_invoices:
         ordered = ", ".join(f"{i + 1}) {inv}" for i, inv in enumerate(state.displayed_invoices[:12]))
         lines.append(f"- Last displayed ordered invoice list: {ordered}")
@@ -441,7 +491,7 @@ def format_state_block(state: DialogueState, current_question: str) -> str | Non
     if state.unresolved_clarification:
         lines.append(f"- Pending clarification from last turn: {state.unresolved_clarification}")
     if res.resolved_invoice:
-        lines.append(f"- Resolved reference in current question: invoice {res.resolved_invoice} ({res.matched_rule})")
+        lines.append(f"- Resolved reference in current question: invoice {res.resolved_invoice} ({res.matched_rule}); answer about it and state the assumption in one sentence.")
     elif res.resolved_vendor:
         lines.append(f"- Resolved reference in current question: vendor {res.resolved_vendor} ({res.matched_rule})")
     elif res.is_plural_displayed:

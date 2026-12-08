@@ -1,0 +1,63 @@
+{
+  "doc_id": "inv_CV-558",
+  "fields": {
+    "vendor_name": {
+      "text": "Ceramiche Vellan S.r.l.",
+      "page": 1
+    },
+    "invoice_number": {
+      "text": "CV-558",
+      "page": 1
+    },
+    "issue_date": {
+      "text": "2026-09-04",
+      "page": 1
+    },
+    "stated_due_date": {
+      "text": "2026-10-04",
+      "page": 1
+    },
+    "payment_terms": {
+      "text": "Net 30",
+      "page": 1
+    },
+    "subtotal": {
+      "text": "\u20ac520.00",
+      "page": 1
+    },
+    "tax": {
+      "text": "\u20ac0.00",
+      "page": 1
+    },
+    "total": {
+      "text": "\u20ac520.00",
+      "page": 1
+    },
+    "currency": {
+      "text": "EUR",
+      "page": 1
+    },
+    "remit_bank_name": {
+      "text": "Banca Esempio Adriatica",
+      "page": 1
+    },
+    "remit_account": {
+      "text": "999900004471",
+      "page": 1
+    },
+    "remit_routing": {
+      "text": "999000062",
+      "page": 1
+    }
+  },
+  "lines": [
+    {
+      "text": "Cobalt blue ceramic stain, 1 kg 3 tub \u20ac96.00 \u20ac288.00",
+      "page": 1
+    },
+    {
+      "text": "Iron red ceramic stain, 1 kg 4 tub \u20ac58.00 \u20ac232.00",
+      "page": 1
+    }
+  ]
+}

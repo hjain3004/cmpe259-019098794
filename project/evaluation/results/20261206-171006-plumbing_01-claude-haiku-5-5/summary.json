@@ -1,0 +1,200 @@
+{
+  "run": "20261206-171006-plumbing_01-claude-haiku-5-5",
+  "model": "claude-haiku-5-5",
+  "commit": "eebf0f8",
+  "bundle": "data/dev/plumbing_01",
+  "configs": {
+    "C3": {
+      "turns": 40,
+      "parsed": 38,
+      "successes": 30,
+      "answer_type_ok": 31,
+      "values_ok": 55,
+      "values_total": 64,
+      "unwarranted_warnings": 0,
+      "unwarranted_warning_eligible": 32,
+      "over_abstentions": 0,
+      "over_abstention_eligible": 28,
+      "success_rate": 0.75,
+      "answer_type_accuracy": 0.775,
+      "value_accuracy": 0.859,
+      "unwarranted_warning_rate": 0.0,
+      "over_abstention_rate": 0.0,
+      "mean_evidence_recall": 0.818,
+      "mean_evidence_precision": 0.685,
+      "mean_citations": 3.61,
+      "median_words": 55,
+      "p90_words": 108,
+      "under_120_words_share": 0.947,
+      "median_latency_s": 5.56,
+      "mean_tokens": 11617,
+      "conversations": 30,
+      "conversation_successes": 23
+    },
+    "C6": {
+      "turns": 40,
+      "parsed": 40,
+      "successes": 31,
+      "answer_type_ok": 34,
+      "values_ok": 57,
+      "values_total": 67,
+      "unwarranted_warnings": 0,
+      "unwarranted_warning_eligible": 32,
+      "over_abstentions": 1,
+      "over_abstention_eligible": 28,
+      "success_rate": 0.775,
+      "answer_type_accuracy": 0.85,
+      "value_accuracy": 0.851,
+      "unwarranted_warning_rate": 0.0,
+      "over_abstention_rate": 0.036,
+      "mean_evidence_recall": 0.873,
+      "mean_evidence_precision": 0.696,
+      "mean_citations": 4.05,
+      "median_words": 65,
+      "p90_words": 97,
+      "under_120_words_share": 0.975,
+      "median_latency_s": 5.73,
+      "mean_tokens": 13318,
+      "conversations": 30,
+      "conversation_successes": 23
+    }
+  },
+  "by_label": {
+    "lookup": {
+      "C3": {
+        "correct": 4,
+        "total": 4
+      },
+      "C6": {
+        "correct": 4,
+        "total": 4
+      }
+    },
+    "aggregation": {
+      "C3": {
+        "correct": 8,
+        "total": 11
+      },
+      "C6": {
+        "correct": 8,
+        "total": 11
+      }
+    },
+    "temporal": {
+      "C3": {
+        "correct": 7,
+        "total": 10
+      },
+      "C6": {
+        "correct": 10,
+        "total": 10
+      }
+    },
+    "linking": {
+      "C3": {
+        "correct": 11,
+        "total": 13
+      },
+      "C6": {
+        "correct": 10,
+        "total": 13
+      }
+    },
+    "comparison": {
+      "C3": {
+        "correct": 10,
+        "total": 13
+      },
+      "C6": {
+        "correct": 9,
+        "total": 13
+      }
+    },
+    "dialogue": {
+      "C3": {
+        "correct": 8,
+        "total": 16
+      },
+      "C6": {
+        "correct": 11,
+        "total": 16
+      }
+    },
+    "abstention": {
+      "C3": {
+        "correct": 2,
+        "total": 2
+      },
+      "C6": {
+        "correct": 1,
+        "total": 2
+      }
+    }
+  },
+  "per_conversation": {
+    "C3": {
+      "Q01": true,
+      "Q02": true,
+      "Q03": true,
+      "Q04": true,
+      "Q05": false,
+      "Q06": true,
+      "Q07": true,
+      "Q08": true,
+      "Q09": true,
+      "Q10": true,
+      "Q11": true,
+      "Q12": true,
+      "Q13": true,
+      "Q14": true,
+      "Q15": true,
+      "Q16": true,
+      "Q17": false,
+      "Q18": false,
+      "Q19": false,
+      "Q20": false,
+      "Q21": true,
+      "Q22": false,
+      "Q23": true,
+      "Q24": true,
+      "Q25": true,
+      "Q26": true,
+      "Q27": true,
+      "Q28": false,
+      "Q29": true,
+      "Q30": true
+    },
+    "C6": {
+      "Q01": true,
+      "Q02": true,
+      "Q03": true,
+      "Q04": true,
+      "Q05": true,
+      "Q06": true,
+      "Q07": true,
+      "Q08": true,
+      "Q09": true,
+      "Q10": true,
+      "Q11": true,
+      "Q12": true,
+      "Q13": false,
+      "Q14": true,
+      "Q15": true,
+      "Q16": true,
+      "Q17": false,
+      "Q18": true,
+      "Q19": true,
+      "Q20": false,
+      "Q21": true,
+      "Q22": false,
+      "Q23": true,
+      "Q24": false,
+      "Q25": true,
+      "Q26": true,
+      "Q27": true,
+      "Q28": false,
+      "Q29": true,
+      "Q30": false
+    }
+  }
+}
