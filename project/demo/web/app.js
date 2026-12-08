@@ -10,6 +10,7 @@ const state = {
   turns: 0,
   lastQuestion: "",
   traces: [],
+  pendingClarification: null,
 };
 
 const RESPONSE_BADGES = {
@@ -19,6 +20,16 @@ const RESPONSE_BADGES = {
   ANSWER: null,
   ERROR: { text: "Could not answer", cls: "error" },
 };
+
+const BADGE_HELP = {
+  ANSWER: "Here's what your records show.",
+  CLARIFY: "Your question could mean more than one bill, so it asks which one.",
+  ABSTAIN: "The records don't contain the answer, so it won't guess.",
+  WARN: "Something looks risky, like changed bank details, so check before paying.",
+};
+const LOADING_TEXT = "Checking your bills, emails and bank statement… this usually takes 5–10 seconds.";
+const ERROR_TEXT = "Something went wrong. Try asking again, or start a new conversation.";
+const WELCOME_KEY = "cashbooks-welcome-dismissed";
 
 const STATUS_CLASSES = {
   "Paid": "status-paid",
@@ -50,6 +61,16 @@ function element(tag, text, className) {
   return el;
 }
 
+function maskedDigits(raw) {
+  return String(raw || "").replace(/\*{2,}\s?(\d{4})\b/g, "…$1");
+}
+
+// Returns the privacy note when the text shows a masked account or routing number.
+function maskNoteFor(text) {
+  const m = /…(\d{4})\b/.exec(text) || /\bend(?:ing|s)\s+(?:in|with)\s+(\d{4})\b/i.exec(text);
+  return m ? `…${m[1]} means only the last 4 digits are shown, for privacy.` : "";
+}
+
 function formatOwnerMoneyAndDates(raw) {
   let out = String(raw || "");
   // Format "$1,073.25 USD" or "1073.25 USD" into "$1,073.25"
@@ -71,6 +92,8 @@ function formatOwnerMoneyAndDates(raw) {
     /\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2})(?:,\s*20\d{2})?\b/gi,
     (_, mon, day) => `${MONTHS_SHORT[MONTH_INDEX[mon.toLowerCase()]]} ${Number(day)}`
   );
+  // Show masked account numbers one way: "****5507" -> "…5507"
+  out = maskedDigits(out);
   // Keep evidence IDs, raw JSON snippets, and tool names out of owner view
   out = out.replace(EVIDENCE_ID_RE, "").replace(TOOL_NAME_RE, "record lookup");
   out = out.replace(/\(\s*\)/g, "").replace(/\s{2,}/g, " ").trim();
@@ -94,6 +117,12 @@ function setError(message = "") {
   $("page-error").hidden = !message;
 }
 
+function showFailure(e) {
+  // Only messages the visitor can act on are added to the plain sentence.
+  console.warn(e);
+  setError(e.userFixable ? `${ERROR_TEXT} (${e.message})` : ERROR_TEXT);
+}
+
 async function api(path, body) {
   const options = body === undefined
     ? {}
@@ -109,7 +138,11 @@ async function api(path, body) {
   } catch {
     throw new Error("The local server is unavailable. Check that it is running, then reload this page.");
   }
-  if (!response.ok) throw new Error(data.error || "The request could not be completed.");
+  if (!response.ok) {
+    const error = new Error(data.error || "The request could not be completed.");
+    error.userFixable = response.status === 400;
+    throw error;
+  }
   return data;
 }
 
@@ -120,45 +153,84 @@ function setBusy(busy) {
   $("reset-button").disabled = busy;
   const sel = $("config-select");
   if (sel) sel.disabled = busy;
-  document.querySelectorAll(".suggestion,.followup").forEach(b => { b.disabled = busy; });
+  document.querySelectorAll(".suggestion,.followup").forEach(b => { b.disabled = busy || !!state.pendingClarification; });
+  document.querySelectorAll(".clarification-choice").forEach(b => {
+    b.disabled = busy || b.closest(".clarification-card").dataset.resolved === "true";
+  });
+}
+
+function technicalDetails(res) {
+  const box = element("details", undefined, "tech-details");
+  box.append(element("summary", "Show technical details"));
+  const method = state.meta.configs.find(c => c.id === res.config);
+  box.append(element("p", `Method: ${res.config} (${method ? method.name : res.config}) · Reply type: ${res.kind}`));
+  if (res.latency_ms !== null) box.append(element("p", `Time taken: ${(res.latency_ms / 1000).toFixed(2)} s`));
+  for (const call of res.tools) {
+    const line = element("p");
+    line.append(element("code", call.name), document.createTextNode(call.details ? ` ${call.details}` : ""));
+    box.append(line);
+  }
+  if (res.retrieved_count) box.append(element("p", `Retrieved context entries: ${res.retrieved_count}`));
+  if (res.sources.length) {
+    box.append(element("p", `Evidence IDs: ${res.sources.map(c => c.evidence_id).join(", ")}`, "bts-eids"));
+  }
+  if (res.config === "C7" && res.workflow_path && res.workflow_path.length) {
+    box.append(element("p", `Workflow path: ${res.workflow_path.join(" → ")}`));
+  }
+  return box;
+}
+
+function plainSteps(res) {
+  if (res.config === "C7" && res.workflow_path && res.workflow_path.length) {
+    const names = {
+      resolve: "Checked the names in your question",
+      resolve_entities: "Checked the names in your question",
+      entity_resolution: "Checked the names in your question",
+      not_found: "Checked whether the bill is in your records",
+      clarify: "Asked you which bill",
+      clarification: "Asked you which bill",
+      human_clarification: "Asked you which bill",
+      resume: "Used your selection",
+      agent: "Looked up the bill",
+      tools: "Looked up the bill",
+      execute: "Looked up the bill",
+      answer: "Prepared the answer",
+      verify: "Checked the answer",
+      verify_answer: "Checked the answer",
+      evidence_check: "Checked the answer",
+      update: "Remembered this conversation",
+      retry: "Checked the records again",
+      finish: "Returned the answer",
+      end: "Returned the answer",
+    };
+    return res.workflow_path.map(step => [names[step] || String(step).replace(/_/g, " "), ""]);
+  }
+  if (res.tools.length) {
+    return res.tools.map(call => [call.title, call.failed ? "This step did not find what it was looking for." : call.description]);
+  }
+  if (res.config === "C0") return [["Read all your records", "Read every bill, message and bank row before answering."]];
+  if (res.retrieved_count) return [["Search your records", "Picked out the records that best matched your question, then answered from them."]];
+  return [["No lookup needed", "Answered without looking anything up in your records."]];
 }
 
 function renderBehindTheScenesTrace() {
   const container = $("bts-trace");
   if (!state.traces.length) {
-    container.replaceChildren(
-      element("p", "Ask a question to inspect the tool trace, retrieval counts, and source evidence IDs.", "bts-empty")
-    );
+    container.replaceChildren(element("p", "Ask a question and the steps CashBooks took will appear here.", "bts-empty"));
     return;
   }
   const list = element("div", undefined, "bts-trace-list");
-  state.traces.forEach((entry, idx) => {
-    const res = entry.result;
+  for (const { result, question } of [...state.traces].reverse()) {  // newest first
     const item = element("div", undefined, "bts-trace-item");
-    const method = state.meta.configs.find(c => c.id === res.config);
-    const head = element("strong", `Turn ${idx + 1} · ${res.config} (${method ? method.name : res.config}) · ${res.kind}`);
-    item.append(head);
-    if (res.latency_ms !== null) {
-      item.append(element("p", `Latency: ${(res.latency_ms / 1000).toFixed(2)} s`));
+    const steps = element("ol", undefined, "bts-steps");
+    for (const [title, text] of plainSteps(result)) {
+      const li = element("li");
+      li.append(element("strong", title), element("span", text));
+      steps.append(li);
     }
-    if (res.tools && res.tools.length) {
-      for (const call of res.tools) {
-        const line = element("p");
-        line.append(element("code", call.name), document.createTextNode(` — ${call.title}${call.details ? ` (${call.details})` : ""}`));
-        if (call.failed) line.append(document.createTextNode(" [tool returned error]"));
-        item.append(line);
-      }
-    } else if (res.retrieved_count) {
-      item.append(element("p", `Supplied ${res.retrieved_count} retrieved context entries (${res.config}).`));
-    } else {
-      item.append(element("p", "No tool calls or retrieved chunks recorded for this turn."));
-    }
-    if (res.sources && res.sources.length) {
-      const eids = res.sources.map(s => s.evidence_id).join(", ");
-      item.append(element("div", `Evidence IDs: ${eids}`, "bts-eids"));
-    }
+    item.append(element("p", `You asked: “${question}”`, "bts-question"), steps, technicalDetails(result));
     list.append(item);
-  });
+  }
   container.replaceChildren(list);
 }
 
@@ -172,15 +244,18 @@ async function newConversation(config = state.config) {
     state.turns = 0;
     state.lastQuestion = "";
     state.traces = [];
+    state.pendingClarification = null;
     $("conversation").replaceChildren();
     $("question").value = "";
     const sel = $("config-select");
     if (sel) sel.value = config;
     const cfg = state.meta.configs.find(c => c.id === config);
     if (cfg) $("config-description").textContent = cfg.description;
+    $("proof-empty").hidden = false;
     renderBehindTheScenesTrace();
   } catch (e) {
-    setError(e.message);
+    showFailure(e);
+    $("config-select").value = state.config;
   } finally {
     setBusy(false);
   }
@@ -208,7 +283,10 @@ function renderAttentionPanel(groups) {
       top.append(who, element("span", card.amount, "att-amount"));
       art.append(top);
 
-      art.append(element("p", formatOwnerMoneyAndDates(card.summary), "att-summary"));
+      const summary = formatOwnerMoneyAndDates(card.summary);
+      art.append(element("p", summary, "att-summary"));
+      const maskNote = maskNoteFor(summary);
+      if (maskNote && !wrap.querySelector(".mask-note")) art.append(element("p", maskNote, "mask-note"));
 
       const foot = element("div", undefined, "att-card-foot");
       const statusCls = STATUS_CLASSES[card.status] || "status-unpaid";
@@ -344,9 +422,9 @@ function renderMessageEvidence(data) {
   const body = element("div", undefined, "ev-message-body");
   const s = Math.max(0, Math.min(data.body.length, data.highlight_start || 0));
   const e = Math.max(s, Math.min(data.body.length, data.highlight_end || 0));
-  if (s > 0) body.append(document.createTextNode(data.body.slice(0, s)));
-  if (e > s) body.append(element("mark", data.body.slice(s, e), "ev-highlight-mark"));
-  if (e < data.body.length) body.append(document.createTextNode(data.body.slice(e)));
+  if (s > 0) body.append(document.createTextNode(maskedDigits(data.body.slice(0, s))));
+  if (e > s) body.append(element("mark", maskedDigits(data.body.slice(s, e)), "ev-highlight-mark"));
+  if (e < data.body.length) body.append(document.createTextNode(maskedDigits(data.body.slice(e))));
   card.append(meta, body);
   stage.replaceChildren(card);
 }
@@ -360,8 +438,8 @@ function renderVendorEvidence(data) {
     ["canonical_name", "Vendor name", v.canonical_name],
     ["aliases", "Aliases", v.aliases && v.aliases.length ? v.aliases.join(", ") : "None"],
     ["bank_name", "Verified bank", v.bank_name || "—"],
-    ["account", "Account number", v.account || "—"],
-    ["routing", "Routing number", v.routing || "—"],
+    ["account", "Account number", maskedDigits(v.account) || "—"],
+    ["routing", "Routing number", maskedDigits(v.routing) || "—"],
     ["verified_on", "Verified on", v.verified_on ? formatOwnerMoneyAndDates(v.verified_on) : "—"],
     ["trusted_contact", "Trusted contact", v.trusted_contact || "—"],
   ];
@@ -387,6 +465,7 @@ async function openEvidenceViewer(citation) {
   const cleanSupports = formatOwnerMoneyAndDates(citation.supports || "");
   $("ev-claim-text").textContent = cleanSupports;
   $("ev-claim").hidden = !cleanSupports;
+  $("ev-mask-note").hidden = true;
   if (!dlg.open) dlg.showModal();
   try {
     const q = new URLSearchParams({ id: citation.evidence_id });
@@ -405,13 +484,40 @@ async function openEvidenceViewer(citation) {
     else if (data.kind === "bank") renderBankEvidence(data);
     else if (data.kind === "message") renderMessageEvidence(data);
     else if (data.kind === "vendor") renderVendorEvidence(data);
+    const note = maskNoteFor(`${$("ev-stage").textContent} ${claimText}`);
+    $("ev-mask-note").textContent = note;
+    $("ev-mask-note").hidden = !note;
   } catch (e) {
     $("ev-stage").replaceChildren(element("p", e.message || "Document could not be loaded.", "ev-error"));
   }
 }
 
+function badgeWithTip(spec, help) {
+  const badge = element("button", spec.text, `response-badge ${spec.cls}`);
+  const tip = element("span", help, "badge-tip");
+  badge.type = "button";
+  tip.id = `badge-tip-${state.traces.length}-${state.turns}`;
+  tip.setAttribute("role", "tooltip");
+  badge.setAttribute("aria-describedby", tip.id);
+  badge.addEventListener("click", () => badge.focus());
+  badge.addEventListener("keydown", e => { if (e.key === "Escape") badge.blur(); });
+  return [badge, tip];
+}
+
+function renderLegend() {
+  const rows = ["ANSWER", "CLARIFY", "ABSTAIN", "WARN"].map(kind => {
+    const spec = RESPONSE_BADGES[kind];
+    const row = element("div", undefined, "legend-row");
+    const term = element("dt");
+    term.append(spec ? element("span", spec.text, `response-badge ${spec.cls}`) : element("span", "Plain answer (no label)", "legend-plain"));
+    row.append(term, element("dd", BADGE_HELP[kind]));
+    return row;
+  });
+  $("legend-list").replaceChildren(...rows);
+}
+
 function renderReply(result) {
-  state.traces.push({ result });
+  state.traces.push({ result, question: state.lastQuestion });
   renderBehindTheScenesTrace();
 
   const article = element("article", undefined, "message assistant-message");
@@ -420,7 +526,7 @@ function renderReply(result) {
 
   const badgeSpec = RESPONSE_BADGES[result.kind];
   if (badgeSpec) {
-    heading.append(element("span", badgeSpec.text, `response-badge ${badgeSpec.cls}`));
+    heading.append(...badgeWithTip(badgeSpec, BADGE_HELP[result.kind] || ERROR_TEXT));
   }
 
   const body = element("div", undefined, "assistant-body");
@@ -452,14 +558,18 @@ function renderReply(result) {
     article.append(box);
   }
 
+  const maskNote = maskNoteFor(article.textContent);
+  if (maskNote && !$("conversation").querySelector(".mask-note")) article.append(element("p", maskNote, "mask-note"));
+
   if (result.sources && result.sources.length) {
+    $("proof-empty").hidden = true;
     const sources = element("div", undefined, "source-details");
     const chipRow = element("div", undefined, "citation-chips");
     for (const c of result.sources) {
       const chip = element("button", undefined, "citation-chip");
       chip.type = "button";
       chip.append(
-        element("span", `See proof · ${c.label}`, "citation-chip-pill"),
+        element("span", `Supporting proof · ${c.label}`, "citation-chip-pill"),
         element("span", formatOwnerMoneyAndDates(c.supports), "citation-chip-text")
       );
       chip.addEventListener("click", () => openEvidenceViewer(c));
@@ -490,6 +600,72 @@ function fillQuestion(q) {
   $("question").scrollIntoView({ block: "center", behavior: "auto" });
 }
 
+function renderClarification(result) {
+  if (state.pendingClarification) state.pendingClarification.card.dataset.resolved = "true";
+  const card = element("article", undefined, "message assistant-message clarification-card");
+  const heading = element("h3", "Which bill do you mean?", "clarification-heading");
+  heading.tabIndex = -1;
+  const prompt = richParagraph(result.question);
+  prompt.id = `clarification-question-${state.turns}-${$("conversation").children.length}`;
+  const choices = element("div", undefined, "clarification-options");
+  choices.setAttribute("role", "group");
+  choices.setAttribute("aria-labelledby", prompt.id);
+  for (const option of result.options) {
+    const button = element("button", option.label, "clarification-choice");
+    button.type = "button";
+    button.addEventListener("click", () => resumeClarification(option));
+    choices.append(button);
+  }
+  const rephrase = element("button", "None of these, let me rephrase", "clarification-choice clarification-rephrase");
+  rephrase.type = "button";
+  rephrase.addEventListener("click", () => resumeClarification({ label: "None of these", value: result.cancel_value }));
+  card.append(heading, prompt, choices, rephrase,
+    element("p", "Choose a bill, or type a new question below.", "clarification-note"));
+  $("conversation").append(card);
+  state.pendingClarification = { card, heading };
+}
+
+function renderTurn(result) {
+  if (result.type === "clarify") renderClarification(result);
+  else if (result.type === "cancelled") {
+    if (state.pendingClarification) {
+      state.pendingClarification.card.dataset.resolved = "true";
+      state.pendingClarification.card.append(element("p", "No problem. Ask it another way.", "clarification-note"));
+    }
+    state.pendingClarification = null;
+  }
+  else {
+    if (state.pendingClarification) state.pendingClarification.card.dataset.resolved = "true";
+    state.pendingClarification = null;
+    renderReply(result);
+  }
+}
+
+function focusTurnInput() {
+  if (state.pendingClarification) state.pendingClarification.heading.focus();
+  else $("question").focus();
+}
+
+async function resumeClarification(option) {
+  if (state.busy || !state.pendingClarification) return;
+  setError();
+  setBusy(true);
+  $("pending").hidden = false;
+  $("pending-text").textContent = "Continuing with your selection…";
+  try {
+    const result = await api("/api/resume", { session: state.session, value: option.value });
+    const selection = element("p", `You selected: ${option.label}`, "clarification-selection");
+    state.pendingClarification.card.append(selection);
+    renderTurn(result);
+  } catch (e) {
+    showFailure(e);
+  } finally {
+    $("pending").hidden = true;
+    setBusy(false);
+    focusTurnInput();
+  }
+}
+
 async function submit(event) {
   event.preventDefault();
   const question = $("question").value.trim();
@@ -498,6 +674,10 @@ async function submit(event) {
   setBusy(true);
   state.lastQuestion = question;
   state.turns += 1;
+  if (state.pendingClarification) {
+    state.pendingClarification.card.dataset.resolved = "true";
+    state.pendingClarification = null;
+  }
   document.querySelectorAll(".followups").forEach(e => e.remove());
 
   const user = element("article", undefined, "message user-message");
@@ -505,20 +685,18 @@ async function submit(event) {
   $("conversation").append(user);
   $("question").value = "";
   $("pending").hidden = false;
-  $("pending-text").textContent = state.meta.mode === "live"
-    ? "Checking your records…"
-    : "Running offline rehearsal…";
+  $("pending-text").textContent = LOADING_TEXT;
   $("pending").scrollIntoView({ block: "center", behavior: "auto" });
 
   try {
-    renderReply(await api("/api/ask", { session: state.session, question }));
+    renderTurn(await api("/api/ask", { session: state.session, question }));
   } catch (e) {
-    setError(e.message);
+    showFailure(e);
     $("question").value = question;
   } finally {
     $("pending").hidden = true;
     setBusy(false);
-    $("question").focus();
+    focusTurnInput();
   }
 }
 
@@ -542,9 +720,11 @@ if (!("closedBy" in HTMLDialogElement.prototype)) {
     const r = dlg.getBoundingClientRect();
     return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
   };
-  let pressedOutside = false;
-  evDialog.addEventListener("pointerdown", e => { pressedOutside = outside(e, evDialog); });
-  evDialog.addEventListener("pointerup", e => { if (pressedOutside && outside(e, evDialog)) evDialog.close(); });
+  for (const dlg of [evDialog, $("welcome-dialog")]) {
+    let pressedOutside = false;
+    dlg.addEventListener("pointerdown", e => { pressedOutside = outside(e, dlg); });
+    dlg.addEventListener("pointerup", e => { if (pressedOutside && outside(e, dlg)) dlg.close(); });
+  }
 }
 
 $("ev-zoom-in").addEventListener("click", () => zoomAt(viewer.zoom * 1.3));
@@ -596,21 +776,52 @@ window.addEventListener("resize", () => {
   if (evDialog.open && viewer.data && viewer.data.kind === "pdf_page") fitPdfToStage();
 });
 
+const welcome = $("welcome-dialog");
+
+function welcomeDismissed() {
+  try {
+    return localStorage.getItem(WELCOME_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function rememberDismissal() {
+  try {
+    localStorage.setItem(WELCOME_KEY, "1");
+  } catch {
+    // Storage is unavailable: the guide shows again on the next visit.
+  }
+}
+
+welcome.addEventListener("close", rememberDismissal);  // Escape or a click outside
+for (const id of ["close-welcome", "start-button"]) {
+  $(id).addEventListener("click", () => {
+    rememberDismissal();  // the close event can arrive too late if the page is reloaded at once
+    welcome.close();
+  });
+}
+$("help-button").addEventListener("click", () => welcome.showModal());
+
+renderLegend();
+if (!welcomeDismissed()) welcome.showModal();
+
 (async () => {
   try {
     state.meta = await api("/api/meta");
-    $("owner-clock").textContent = `${state.meta.business} · as of ${state.meta.as_of_display}`;
+    $("owner-clock").textContent = `${state.meta.business} · Today is ${state.meta.as_of_display}`;
     const isRehearsal = state.meta.mode !== "live";
     $("rehearsal-banner").hidden = !isRehearsal;
     $("bts-mode").textContent = isRehearsal ? "Rehearsal (scripted, offline)" : "Live";
-    $("bts-eval-date").textContent = state.meta.as_of;
+    $("bts-eval-date").textContent = new Date(`${state.meta.as_of}T12:00:00`)
+      .toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
 
     renderAttentionPanel(state.meta.attention);
 
     const select = $("config-select");
     select.replaceChildren();
     for (const c of state.meta.configs) {
-      const opt = element("option", `${c.id} — ${c.name}`);
+      const opt = element("option", `${c.id} — ${c.name}${c.id === "C3" ? " (recommended)" : ""}`);
       opt.value = c.id;
       opt.selected = c.id === state.config;
       select.append(opt);
@@ -625,7 +836,7 @@ window.addEventListener("resize", () => {
     for (const q of state.meta.questions) {
       const b = element("button", undefined, "suggestion");
       b.type = "button";
-      b.append(element("strong", q.question));
+      b.append(element("span", q.title, "suggestion-title"), element("strong", q.question));
       if (q.followup) b.append(element("span", `Then: "${q.followup}"`));
       b.addEventListener("click", () => fillQuestion(q.question));
       sugWrap.append(b);
@@ -633,6 +844,6 @@ window.addEventListener("resize", () => {
 
     await newConversation();
   } catch (e) {
-    setError(e.message || "Start the local server and reload this page.");
+    showFailure(e);
   }
 })();

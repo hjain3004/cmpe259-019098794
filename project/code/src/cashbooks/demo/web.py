@@ -24,10 +24,11 @@ from PIL import Image, ImageDraw
 
 from cashbooks.attention import find_attention_items
 from cashbooks.contracts.common import PaymentState
-from cashbooks.contracts.postprocess import mask_numbers
+from cashbooks.contracts.postprocess import mask_numbers, postprocess
 from cashbooks.contracts.tools import CompareVendorPaymentDetailsArgs, GetBillStatusArgs, ListOpenBillsArgs
 from cashbooks.demo.rehearsal import rehearsal_llm
-from cashbooks.demo.session import ChatSession, ChatTurnResult
+from cashbooks.demo.session import ChatSession, ChatTurnResult, ResolvedCitation, ToolTrace
+from cashbooks.configs.answer import Turn, format_turn_assistant
 from cashbooks.ingest.bank_csv import read_bank_csv
 from cashbooks.ingest.bundle import read_messages, read_vendor_history
 from cashbooks.store.db import Store
@@ -89,6 +90,7 @@ CONFIGS = {
     "C4": ("Tools + checked records", "Reference configuration using hand-verified records instead of extracted records."),
     "C5": ("Hybrid search + reranking", "Searches the same passages by keyword and by meaning, then reranks them before answering."),
     "C6": ("Verified workflow", "Checks names and invoice numbers before answering, then checks the reply's numbers against the records."),
+    "C7": ("Agent framework (LangChain + LangGraph)", "Same tools as C3, run by a LangChain agent inside a LangGraph workflow that remembers the conversation and asks you to pick when a question is ambiguous."),
 }
 TOOLS = {
     "list_open_bills": ("Find outstanding bills", "Looked up open bills and their due dates."),
@@ -697,6 +699,50 @@ class Conversation:
     session: ChatSession
     lock: threading.Lock = field(default_factory=threading.Lock)
     cited_supports: dict[str, str] = field(default_factory=dict)
+    workflow: object | None = None
+    workflow_class: object | None = None
+    pending_choices: set[str] | None = None
+    started_turns: int = 0
+
+
+def _load_c7_config():
+    try:
+        from cashbooks.configs.c7_graph import C7Config
+        return C7Config
+    except ImportError as exc:
+        raise ValueError('C7 is unavailable. Install the "agents" extra, then restart the server.') from exc
+
+
+def _load_c7_cancel_value():
+    from cashbooks.configs.c7_graph import CANCEL_VALUE
+    return CANCEL_VALUE
+
+
+def _c7_turn_result(session, output):
+    """Use the same response validation and evidence presentation as the chat view."""
+    raw = output.result.text
+    pp = postprocess(raw, output.known_evidence, default_as_of=session.as_of) if raw else None
+    resp = pp.response if pp else None
+    path = next((entry.get("path", entry.get("workflow_path", [])) for entry in output.context
+                 if "path" in entry or "workflow_path" in entry), [])
+    result = ChatTurnResult(
+        config_name="C7", response=resp,
+        workflow_path=[mask_numbers(str(step)) for step in path],
+        latency_ms=output.result.latency_ms,
+        input_tokens=output.result.input_tokens, output_tokens=output.result.output_tokens,
+        tool_calls=[ToolTrace(call.name, call.args, mask_numbers(call.result)[:400])
+                    for call in output.result.tool_calls],
+    )
+    if resp is not None:
+        result.answerability, result.answer = resp.answerability, resp.answer
+        result.clarifying_question, result.next_step = resp.clarifying_question, resp.next_step
+        result.risk_indicators = list(resp.risk_indicators)
+        result.citations = [ResolvedCitation(c.evidence_id, mask_numbers(c.supports),
+                                            session._resolve_quote(c.evidence_id)) for c in resp.evidence]
+        if resp.calculation:
+            result.calculation_steps = list(resp.calculation.steps)
+            result.calculation_result = f"{resp.calculation.result.amount:.2f} {resp.calculation.result.currency}"
+    return result
 
 
 class DemoService:
@@ -713,6 +759,9 @@ class DemoService:
         self._cache_lock = threading.Lock()
         self._default_stores: tuple[Store | None, Store] | None = None
         self._attention_cache: list[dict] | None = None
+        self._c7_workflow = None
+        self._c7_runtime = None
+        self._c7_init_lock = threading.Lock()
 
     def _business_info(self) -> tuple[str, str]:
         ledger_file = self.bundle / "ledger.json"
@@ -755,23 +804,26 @@ class DemoService:
     def create(self, config: str) -> str:
         if config not in CONFIGS:
             raise ValueError("Choose a supported configuration.")
-        if config in ("C2", "C3", "C6") and not (self.bundle / "extracted.sqlite").is_file():
+        if config in ("C2", "C3", "C6", "C7") and not (self.bundle / "extracted.sqlite").is_file():
             raise ValueError("Extracted records are missing. Run extraction before using this configuration.")
         if config == "C5" and not self.session_factory:
             from cashbooks.configs.hybrid import INSTALL_HINT, extra_installed
             if not extra_installed():
                 raise ValueError(INSTALL_HINT)
+        workflow_class = _load_c7_config() if config == "C7" and self.mode == "live" and not self.session_factory else None
         if self.session_factory:
             session = self.session_factory(config)
         else:
             # Live credentials are read only by the existing provider client after
             # the user submits their first question. Starting the web page is free.
-            session = ChatSession(self.bundle, config, rehearsal_llm())
+            session = ChatSession(self.bundle, "C3" if config == "C7" else config, rehearsal_llm())
+            if config == "C7":
+                session.config_name = "C7"
         with self.lock:
             if len(self.sessions) >= 32:
                 raise ValueError("This local server has reached its conversation limit. Restart it to clear sessions.")
             sid = secrets.token_urlsafe(24)
-            self.sessions[sid] = Conversation(session)
+            self.sessions[sid] = Conversation(session, workflow_class=workflow_class)
         return sid
 
     def discard(self, sid: str):
@@ -804,6 +856,8 @@ class DemoService:
             if self.mode == "live" and not self.session_factory and c.session.llm.model == "scripted":
                 from cashbooks.llm.claude import ClaudeLLM
                 c.session.llm = ClaudeLLM()
+            if self._uses_c7(c):
+                return self._run_c7(c, sid, question=question.strip())
             previous_length = len(c.session.history)
             result = c.session.ask(question.strip())
             if result.response is None:
@@ -812,7 +866,85 @@ class DemoService:
             else:
                 for cit in result.citations:
                     c.cited_supports[cit.evidence_id] = mask_numbers(cit.supports)
-            return present_result(result, self.mode)
+            payload = present_result(result, self.mode)
+            if getattr(c.session, "config_name", None) == "C7":
+                payload.update(type="answer", workflow_path=[])
+            return payload
+        finally:
+            c.lock.release()
+
+    def _uses_c7(self, conversation):
+        return self.mode == "live" and getattr(conversation.session, "config_name", None) == "C7"
+
+    def _run_c7(self, c, sid, *, question=None, value=None):
+        with self._c7_init_lock:
+            if self._c7_workflow is None:
+                factory = c.workflow_class or _load_c7_config()
+                # The shared workflow owns stores independent of disposable web sessions.
+                runtime = ChatSession(self.bundle, "C3", c.session.llm)
+                try:
+                    self._c7_workflow = factory(name="C7", store=runtime.extracted_store,
+                                               business_name=runtime.business_name, as_of=runtime.as_of,
+                                               llm=runtime.llm, mode="demo")
+                except BaseException as exc:
+                    for store in (runtime.extracted_store, runtime.gold_store):
+                        if store is not None:
+                            store.conn.close()
+                    if isinstance(exc, ImportError):
+                        raise ValueError('C7 dependencies are unavailable. Install the "agents" extra and restart.') from exc
+                    raise
+                self._c7_runtime = runtime
+            c.workflow = self._c7_workflow
+        if question is not None:
+            if c.started_turns >= 30:
+                raise ValueError("Start a new conversation to continue after 30 questions.")
+            c.pending_choices = None
+            event = c.workflow.start_turn(sid, question)
+            c.started_turns += 1
+        else:
+            event = c.workflow.resume(sid, value)
+        if event.get("type") == "cancelled":
+            c.pending_choices = None
+            return {"type": "cancelled", "config": "C7", "mode": self.mode}
+        if event.get("type") == "clarify":
+            options = event.get("options")
+            prompt = event.get("question")
+            if not isinstance(prompt, str) or not prompt.strip() or not isinstance(options, list) or len(options) > 30:
+                raise ValueError("C7 returned an invalid clarification. Start a new conversation.")
+            if not all(isinstance(o, dict) and isinstance(o.get("label"), str)
+                       and isinstance(o.get("value"), str) and o["value"] for o in options):
+                raise ValueError("C7 returned invalid choices. Start a new conversation.")
+            c.pending_choices = {o["value"] for o in options}
+            return {"type": "clarify", "config": "C7", "mode": self.mode,
+                    "question": mask_numbers(prompt),
+                    "cancel_value": _load_c7_cancel_value(),
+                    "options": [{"label": mask_numbers(o["label"]), "value": o["value"]} for o in options]}
+        if event.get("type") != "answer" or "output" not in event:
+            raise ValueError("C7 did not return an answer. Start a new conversation.")
+        result = _c7_turn_result(c.session, event["output"])
+        c.pending_choices = None
+        if result.response is not None:
+            c.session.history.append(Turn(question if question is not None else value,
+                                          format_turn_assistant(result.response)))
+            for citation in result.citations:
+                c.cited_supports[citation.evidence_id] = citation.supports
+        payload = present_result(result, self.mode)
+        payload.update(type="answer", workflow_path=result.workflow_path)
+        return payload
+
+    def resume(self, sid: str, value: str) -> dict:
+        with self.lock:
+            c = self.sessions.get(sid)
+            if c is None:
+                raise ValueError("This conversation has expired. Start a new conversation.")
+            if not c.lock.acquire(blocking=False):
+                raise ValueError("A question is already running in this conversation.")
+        try:
+            if not self._uses_c7(c) or c.pending_choices is None:
+                raise ValueError("There is no clarification waiting for a choice.")
+            if not isinstance(value, str) or (value not in c.pending_choices and value != _load_c7_cancel_value()):
+                raise ValueError("Choose one of the available options.")
+            return self._run_c7(c, sid, value=value)
         finally:
             c.lock.release()
 
@@ -1159,6 +1291,8 @@ def make_server(port=8765, mode="rehearsal", service=None):
                     return self.send(200, {"session": sid})
                 if route == "/api/ask":
                     return self.send(200, app.ask(str(body.get("session", "")), body.get("question")))
+                if route == "/api/resume":
+                    return self.send(200, app.resume(str(body.get("session", "")), body.get("value")))
                 return self.send(404, {"error": "Action not found."})
             except ValueError as exc:
                 return self.send(400, {"error": str(exc)})

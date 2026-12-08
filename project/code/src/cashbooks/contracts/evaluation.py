@@ -13,7 +13,7 @@ ReasoningLabel = Literal[
     "lookup", "aggregation", "temporal", "linking", "comparison", "dialogue", "abstention"
 ]
 Category = Literal["common", "external_data", "multi_turn", "edge_case"]
-Configuration = Literal["C0", "C1", "C2", "C3", "C4", "C5", "C6"]
+Configuration = Literal["C0", "C1", "C2", "C3", "C4", "C5", "C6", "C7"]
 
 
 class TurnSpec(Strict):

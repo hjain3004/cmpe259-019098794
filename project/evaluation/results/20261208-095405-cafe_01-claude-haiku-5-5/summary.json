@@ -1,0 +1,104 @@
+{
+  "run": "20261208-095405-cafe_01-claude-haiku-5-5",
+  "model": "claude-haiku-5-5",
+  "commit": "665f41b",
+  "bundle": "data/dev/cafe_01",
+  "configs": {
+    "C7": {
+      "turns": 28,
+      "parsed": 28,
+      "successes": 24,
+      "answer_type_ok": 26,
+      "values_ok": 34,
+      "values_total": 35,
+      "unwarranted_warnings": 1,
+      "unwarranted_warning_eligible": 21,
+      "over_abstentions": 0,
+      "over_abstention_eligible": 18,
+      "success_rate": 0.857,
+      "answer_type_accuracy": 0.929,
+      "value_accuracy": 0.971,
+      "unwarranted_warning_rate": 0.048,
+      "over_abstention_rate": 0.0,
+      "mean_evidence_recall": 0.909,
+      "mean_evidence_precision": 0.698,
+      "mean_citations": 3.57,
+      "median_words": 67,
+      "p90_words": 103,
+      "under_120_words_share": 0.964,
+      "median_latency_s": 5.14,
+      "mean_tokens": 12592,
+      "conversations": 21,
+      "conversation_successes": 17
+    }
+  },
+  "by_label": {
+    "lookup": {
+      "C7": {
+        "correct": 4,
+        "total": 4
+      }
+    },
+    "aggregation": {
+      "C7": {
+        "correct": 7,
+        "total": 8
+      }
+    },
+    "temporal": {
+      "C7": {
+        "correct": 6,
+        "total": 7
+      }
+    },
+    "linking": {
+      "C7": {
+        "correct": 8,
+        "total": 10
+      }
+    },
+    "comparison": {
+      "C7": {
+        "correct": 7,
+        "total": 7
+      }
+    },
+    "dialogue": {
+      "C7": {
+        "correct": 8,
+        "total": 11
+      }
+    },
+    "abstention": {
+      "C7": {
+        "correct": 2,
+        "total": 2
+      }
+    }
+  },
+  "per_conversation": {
+    "C7": {
+      "Q01": true,
+      "Q02": true,
+      "Q03": true,
+      "Q04": true,
+      "Q06": true,
+      "Q07": true,
+      "Q08": true,
+      "Q09": true,
+      "Q10": true,
+      "Q11": false,
+      "Q12": true,
+      "Q13": true,
+      "Q14": true,
+      "Q15": true,
+      "Q16": true,
+      "Q17": false,
+      "Q18": true,
+      "Q19": false,
+      "Q20": false,
+      "Q29": true,
+      "Q30": true
+    }
+  }
+}

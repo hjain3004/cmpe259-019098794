@@ -13,7 +13,7 @@
   <a class="skip-link" href="#question">Skip to question</a>
   <div id="rehearsal-banner" class="rehearsal-banner" role="status" hidden>
     <strong>Rehearsal: scripted, offline</strong>
-    <span>Sample answers for practice; start live mode to use live records reasoning.</span>
+    <span>These are sample answers for practice. Only the suggested questions have one.</span>
   </div>
   <header class="site-header">
     <div class="header-inner">
@@ -23,6 +23,7 @@
       </a>
       <div class="owner-clock" id="owner-clock">Ember &amp; Oat Cafe · as of 24 Sep 2026</div>
       <div class="header-actions">
+        <button id="help-button" class="quiet-button" type="button" aria-haspopup="dialog"><span class="help-mark" aria-hidden="true">?</span>How this works</button>
         <button id="reset-button" class="quiet-button" type="button" disabled>New conversation</button>
       </div>
     </div>
@@ -36,6 +37,15 @@
           <p class="section-sub">A quick check of your bills and bank records, before you pay anyone.</p>
         </div>
       </div>
+      <section class="glance" aria-labelledby="glance-heading">
+        <h2 id="glance-heading">Your café at a glance</h2>
+        <ul class="glance-suppliers">
+          <li><strong>BeanWorks</strong><span>Coffee beans</span></li>
+          <li><strong>Greenway Produce</strong><span>Fruit and vegetables</span></li>
+          <li><strong>Northside Supplies</strong><span>Cups, napkins and cleaning supplies</span></li>
+        </ul>
+        <p class="glance-records">Your records: supplier bills, emails and texts, bank statement.</p>
+      </section>
       <div id="attention-groups" class="attention-groups"></div>
     </section>
 
@@ -43,16 +53,20 @@
       <div class="ask-head">
         <h2 id="ask-heading">Ask about your bills</h2>
       </div>
+      <div id="proof-empty" class="proof-empty">
+        <strong>Supporting proof</strong>
+        <p>Ask a question, then tap 'Supporting proof' under the answer to see the original document here.</p>
+      </div>
       <div id="conversation" class="conversation" aria-label="Conversation" aria-live="polite" aria-relevant="additions"></div>
       <div id="pending" class="pending" role="status" hidden>
         <span class="loading-dot" aria-hidden="true"></span>
-        <span id="pending-text">Checking your records…</span>
+        <span id="pending-text">Checking your bills, emails and bank statement… this usually takes 5–10 seconds.</span>
       </div>
       <div id="page-error" class="page-error" role="alert" hidden></div>
 
       <form id="question-form" class="composer">
         <label for="question" class="sr-only">Ask a question about your bills or payments</label>
-        <textarea id="question" rows="2" maxlength="2000" placeholder="Ask anything about your bills, due dates, or payments…" disabled></textarea>
+        <textarea id="question" rows="2" maxlength="2000" placeholder="e.g. Have I already paid Northside this month?" disabled></textarea>
         <div class="composer-bottom">
           <p class="readonly-note">
             <svg class="lock-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -69,13 +83,18 @@
       </form>
 
       <section id="suggestions-wrap" class="suggestions-wrap" aria-label="Suggested questions">
-        <p class="suggestions-label">Try asking</p>
+        <p class="suggestions-label">Try one of these: tap it, then press Ask</p>
         <div id="suggestions" class="suggestions"></div>
+      </section>
+
+      <section class="legend" aria-labelledby="legend-heading">
+        <h3 id="legend-heading">What the answer labels mean</h3>
+        <dl id="legend-list" class="legend-list"></dl>
       </section>
     </section>
 
     <details id="behind-the-scenes" class="behind-scenes">
-      <summary>Behind the scenes</summary>
+      <summary>How CashBooks got this answer</summary>
       <div class="bts-body">
         <div class="bts-meta-grid">
           <div class="bts-kv">
@@ -83,21 +102,22 @@
             <span id="bts-mode" class="bts-v">Rehearsal</span>
           </div>
           <div class="bts-kv">
-            <span class="bts-k">Evaluation date</span>
-            <span id="bts-eval-date" class="bts-v">2026-09-24</span>
+            <span class="bts-k">Today's date in this demo</span>
+            <span id="bts-eval-date" class="bts-v">September 24, 2026</span>
           </div>
         </div>
 
         <div class="bts-config-box">
-          <label for="config-select" class="bts-label">Configuration (switching starts a fresh conversation)</label>
+          <label for="config-select" class="bts-label">Answer method (for comparison)</label>
           <select id="config-select" class="config-select" disabled></select>
           <p id="config-description" class="bts-desc"></p>
+          <p class="bts-desc">Different methods answer the same question in different ways; switching starts a new conversation.</p>
         </div>
 
         <div class="bts-trace-box">
-          <h2 class="bts-subtitle">How it answered</h2>
+          <h2 class="bts-subtitle">Steps it took</h2>
           <div id="bts-trace" class="bts-trace">
-            <p class="bts-empty">Ask a question to inspect the tool trace, retrieval counts, and source evidence IDs.</p>
+            <p class="bts-empty">Ask a question and the steps CashBooks took will appear here.</p>
           </div>
         </div>
       </div>
@@ -107,6 +127,26 @@
       Figures reflect the records available on file. Double-check unusual payment requests before sending money.
     </footer>
   </main>
+
+  <dialog id="welcome-dialog" class="welcome-dialog" closedby="any" aria-labelledby="welcome-title">
+    <div class="welcome-head">
+      <h2 id="welcome-title" tabindex="-1" autofocus>Welcome to CashBooks</h2>
+      <button id="close-welcome" class="icon-button" type="button" aria-label="Close welcome guide">×</button>
+    </div>
+    <div class="welcome-body">
+      <p>You are the owner of Ember &amp; Oat, a small café. Today is September 24, 2026. You buy from three suppliers: BeanWorks (coffee beans), Greenway Produce (fruit and vegetables) and Northside Supplies (cups, napkins and cleaning supplies). CashBooks has read your supplier bills, their emails and texts, and your bank statement.</p>
+      <h3>How to use it:</h3>
+      <ol>
+        <li>Look at 'This week' for bills that need your attention.</li>
+        <li>Ask a question in plain English, or tap one of the suggestions.</li>
+        <li>Tap 'Supporting proof' under an answer to see the original bill or bank record it came from.</li>
+      </ol>
+      <p><strong>What it won't do:</strong> it never pays anyone, sends emails or changes your records. It only reads and explains.</p>
+    </div>
+    <div class="welcome-foot">
+      <button id="start-button" class="primary-button" type="button">Got it</button>
+    </div>
+  </dialog>
 
   <dialog id="evidence-dialog" class="evidence-dialog" closedby="any" aria-labelledby="evidence-title">
     <div class="ev-header">
@@ -123,6 +163,7 @@
     </div>
     <div id="ev-stage" class="ev-stage"></div>
     <div id="ev-hint" class="ev-hint" hidden>Click page to toggle full screen · Scroll or pinch to zoom · Drag to pan</div>
+    <p id="ev-mask-note" class="mask-note ev-mask-note" hidden></p>
     <div id="ev-claim" class="ev-claim" hidden>
       <span class="ev-claim-label">What this shows</span>
       <p id="ev-claim-text"></p>

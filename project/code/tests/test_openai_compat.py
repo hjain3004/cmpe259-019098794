@@ -1,5 +1,8 @@
 import json
 from types import SimpleNamespace as NS
+
+import pytest
+
 from cashbooks.llm.base import Message
 from cashbooks.llm.openai_compat import OpenAICompatLLM
 
@@ -94,3 +97,58 @@ def test_bad_tool_call_retains_content_and_arguments():
     raw = json.loads(result.raw_text)
     assert raw['content'] == 'I will look it up'
     assert raw['tool_calls'][0]['arguments'] == '{bad'
+
+
+ANSWER = '{"answerability":"ABSTAIN","answer":"ok"}'
+BUDGET = 'Tool budget reached. Answer now from the tool results above, in the required JSON format.'
+
+
+def lookups(n):
+    return response(calls=[call('lookup', '{}') for _ in range(n)])
+
+
+def run_tools(*replies):
+    client, ran = Fake(replies), []
+    result = OpenAICompatLLM(client=client).complete_with_tools(
+        's', [Message('user', 'hello')], TOOLS, lambda name, args: ran.append(name) or 'found')
+    assert len(ran) == len(result.tool_calls)
+    return result, client.requests
+
+
+@pytest.mark.parametrize('batches, executed', [
+    ([7], 0),                 # too many in the first message
+    ([4, 3], 4),              # a later message crosses the limit
+    ([1, 1, 1, 1, 1, 1, 1], 6),  # the server ignores tool_choice once the budget is used up
+])
+def test_over_budget_calls_are_not_run_and_a_final_answer_is_asked_for(batches, executed):
+    result, requests = run_tools(*map(lookups, batches), response(ANSWER))
+    assert result.error is None and json.loads(result.text)['answer'] == 'ok'
+    assert len(result.tool_calls) == executed and len(requests) == len(batches) + 1
+    assert (result.input_tokens, result.output_tokens) == (3 * len(requests), 2 * len(requests))
+    assert requests[-1]['tool_choice'] == 'none' and requests[-1]['tools'] == requests[0]['tools']
+    messages = requests[-1]['messages']
+    # The refused assistant message is not kept, so every tool call left has its result.
+    assert sum(len(m.get('tool_calls', [])) for m in messages) == executed
+    assert sum(m['role'] == 'tool' for m in messages) == executed
+    if executed:
+        assert messages[-1] == {'role': 'user', 'content': BUDGET}
+    else:  # merged, so that roles still alternate
+        assert messages == [{'role': 'system', 'content': 's'}, {'role': 'user', 'content': 'hello\n\n' + BUDGET}]
+
+
+def test_tool_calls_on_the_final_request_are_an_error():
+    result, requests = run_tools(lookups(7), lookups(1))
+    assert 'budget exceeded' in result.error and len(requests) == 2 and not result.tool_calls
+
+
+def test_using_exactly_the_budget_adds_no_message():
+    result, requests = run_tools(lookups(6), response(ANSWER))
+    assert result.error is None and len(result.tool_calls) == 6
+    assert 'tool_choice' not in requests[0] and requests[1]['tool_choice'] == 'none'
+    assert requests[1]['messages'][-1]['role'] == 'tool'
+
+
+def test_tool_call_when_no_tools_were_offered_is_an_error():
+    client = Fake([lookups(1)])
+    result = OpenAICompatLLM(client=client).complete('s', [Message('user', 'hello')])
+    assert 'not requested' in result.error and len(client.requests) == 1

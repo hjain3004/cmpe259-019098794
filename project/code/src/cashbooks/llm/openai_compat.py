@@ -9,6 +9,8 @@ from typing import Callable
 from cashbooks.llm.base import LLMResult, Message, ToolCall
 
 DEFAULT_MODEL = 'qwen2.5:7b-instruct-32k'
+# The wording the Claude client uses.
+BUDGET_REACHED = 'Tool budget reached. Answer now from the tool results above, in the required JSON format.'
 
 
 def _json_reply(text: str, *, extraction: bool = False) -> str | None:
@@ -61,6 +63,7 @@ class OpenAICompatLLM:
         trace = []
         tin = tout = 0
         last_text = ''
+        final = False  # the over-budget request for an answer has been made
         msgs = self._messages(system, messages)
         api_tools = [{'type': 'function', 'function': {'name': t['name'], 'description': t['description'],
                       'parameters': t['input_schema']}} for t in (tools or [])]
@@ -69,7 +72,7 @@ class OpenAICompatLLM:
                 kw = {'model': self.model, 'messages': msgs}
                 if api_tools:
                     kw['tools'] = api_tools
-                    if len(trace) >= max_calls:
+                    if final or len(trace) >= max_calls:
                         kw['tool_choice'] = 'none'
                 elif json_schema is not None:
                     kw['response_format'] = {'type': 'json_schema', 'json_schema':
@@ -90,8 +93,16 @@ class OpenAICompatLLM:
                         raise ValueError('response did not contain exactly one valid reply JSON object')
                     return LLMResult(text=normalized, raw_text=content, model=self.model, input_tokens=tin, output_tokens=tout,
                                      latency_ms=int((time.monotonic() - start) * 1000), tool_calls=trace)
-                if not api_tools or len(trace) + len(calls) > max_calls:
+                if not api_tools or final:
                     raise ValueError('tool call budget exceeded or tool call not requested')
+                if len(trace) + len(calls) > max_calls:
+                    # As in the Claude client: run none of these calls, drop the message, ask for the answer.
+                    final = True
+                    if msgs[-1]['role'] == 'user':  # keep roles alternating
+                        msgs[-1] = {'role': 'user', 'content': msgs[-1]['content'] + '\n\n' + BUDGET_REACHED}
+                    else:
+                        msgs.append({'role': 'user', 'content': BUDGET_REACHED})
+                    continue
                 serialized = []
                 parsed = []
                 names = {t['function']['name'] for t in api_tools}

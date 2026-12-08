@@ -43,6 +43,10 @@ from cashbooks.store.db import Store
 from cashbooks.store.load_gold import load_gold
 from cashbooks.evaluation_resume import prepare_resume
 
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+from c7_support import build_with_model, capture_checkpoint, model_spec_for, recorded_context, restore_thread, stable_run_id
+
 PROJECT = Path(__file__).resolve().parents[1]
 
 
@@ -110,12 +114,19 @@ def main(argv: list[str] | None = None) -> int:
         conn = sqlite3.connect(str(xdb))
         conn.row_factory = sqlite3.Row
         extracted = Store(conn, biz["business_id"])
-    configs = build_configs(a.bundle, gold_store, extracted, biz["name"], as_of, a.configs)
-    llm = make_llm(a.llm, a.model)
+    if "C7" in a.configs:
+        llm = make_llm(a.llm, a.model)
+        c7_model_spec = model_spec_for(a.llm, llm.model)
+        configs = build_with_model(build_configs, (a.bundle, gold_store, extracted, biz["name"], as_of, a.configs), c7_model_spec)
+    else:
+        configs = build_configs(a.bundle, gold_store, extracted, biz["name"], as_of, a.configs)
+        llm = make_llm(a.llm, a.model)
 
     run_id = datetime.now().strftime("%Y%m%d-%H%M%S") + f"-{a.bundle.name}-{llm.model}"
     out = a.out or PROJECT / "evaluation" / "results" / run_id
     out.mkdir(parents=True, exist_ok=True)
+    if "C7" in a.configs:
+        run_id = stable_run_id(out, run_id, c7_model_spec)
     commit = git_commit()
     existing, expected_rows = prepare_resume(out, a.bundle, qpath, gold_path, a.eval_spec,
                                              a.configs, llm.model, convs, PROMPT_VERSION)
@@ -127,6 +138,7 @@ def main(argv: list[str] | None = None) -> int:
     for cname, cfg in configs.items():
         for conv in convs:
             history: list[Turn] = []
+            prior_checkpoint = None
             gold_entry = gold[conv.id]
             gold_turns = list(gold_entry.get("turns", []) if isinstance(gold_entry, dict) else gold_entry)
             setup_text = gold_entry.get("setup_text") if isinstance(gold_entry, dict) else None
@@ -140,6 +152,9 @@ def main(argv: list[str] | None = None) -> int:
                     t_text = str(setup_text or turn.text)
                 prior = existing.get((cname, conv.id, ti))
                 if prior is not None:
+                    if cname == "C7":
+                        prior_checkpoint = next((item.get("checkpoint") for item in prior.context
+                                                 if isinstance(item, dict) and "checkpoint" in item), None)
                     prior_text = prior.scores.get("normalized_response", prior.raw_response)
                     pp = postprocess(prior_text, cfg.known, default_as_of=as_of) if prior_text else None
                     resp = pp.response if pp else None
@@ -147,7 +162,10 @@ def main(argv: list[str] | None = None) -> int:
                         rows.append(prior)
                     history.append(Turn(t_text, format_turn_assistant(resp, prior_text)))
                     continue
-                o = cfg.answer(llm, history, t_text)
+                thread_id = f"{run_id}:{conv.id}" if cname == "C7" else None
+                if thread_id:
+                    restore_thread(cfg, history, thread_id, prior_checkpoint)
+                o = cfg.answer(llm, history, t_text, thread_id=thread_id) if thread_id else cfg.answer(llm, history, t_text)
                 text = o.result.text
                 raw = o.result.raw_text if o.result.raw_text is not None else text
                 pp = postprocess(text, o.known_evidence, default_as_of=as_of) if text else None
@@ -172,7 +190,8 @@ def main(argv: list[str] | None = None) -> int:
                     query_id=conv.id, turn_index=ti, turn_text=t_text, scenario=a.bundle.name,
                     business_type=biz.get("type", ""), split="dev", configuration=cname,
                     model_version=llm.model, prompt_version=PROMPT_VERSION, code_commit=commit,
-                    context=o.context, raw_response=raw, parsed_ok=resp is not None, expected=turn.expected,
+                    context=recorded_context(o.context, thread_id, capture_checkpoint(cfg, thread_id)) if thread_id else o.context,
+                    raw_response=raw, parsed_ok=resp is not None, expected=turn.expected,
                     success=success, scores=scores, notes="; ".join(notes),
                     latency_ms=o.result.latency_ms, input_tokens=o.result.input_tokens, output_tokens=o.result.output_tokens,
                 )

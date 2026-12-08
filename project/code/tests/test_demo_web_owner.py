@@ -134,7 +134,7 @@ def test_questions_and_static_assets_contract():
         "Should I pay this?", "What I owe", "Due soon", "Paid twice?", "Bank details changed",
     ]
     assert [q.get("followup") for q in QUESTIONS] == ["The one from BeanWorks.", None, None, None, None]
-    assert list(CONFIGS.keys()) == ["C3", "C0", "C1", "C2", "C4", "C5", "C6"]
+    assert list(CONFIGS.keys()) == ["C3", "C0", "C1", "C2", "C4", "C5", "C6", "C7"]
 
     index_html = (PROJECT / "demo/web/index.html").read_text(encoding="utf-8")
     app_js = (PROJECT / "demo/web/app.js").read_text(encoding="utf-8")

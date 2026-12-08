@@ -139,7 +139,10 @@ class ClaudeLLM:
         msgs.append({"role": "user", "content":
                      "Tool budget reached. Answer now from the tool results above, in the required JSON format."})
         if msgs[-2]["role"] == "user":  # keep roles alternating
-            msgs[-2:] = [{"role": "user", "content": msgs[-2]["content"] + [{"type": "text", "text": msgs[-1]["content"]}]}]
+            before = msgs[-2]["content"]
+            if isinstance(before, str):  # no tool ran yet: this is still the question itself
+                before = [{"type": "text", "text": before}]
+            msgs[-2:] = [{"role": "user", "content": before + [{"type": "text", "text": msgs[-1]["content"]}]}]
         try:
             resp = self._call(system=self._system(system), messages=msgs, tools=api_tools, tool_choice={"type": "none"})
         except Exception as e:

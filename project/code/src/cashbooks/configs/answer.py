@@ -178,6 +178,11 @@ def build_configs(bundle: Path, gold_store: Store, extracted_store: Store | None
                 raise SystemExit("C6 needs extracted records: run evaluation/extract_bundle.py first")
             from cashbooks.configs.graph import GraphToolConfig  # needs the "graph" extra
             out[n] = GraphToolConfig("C6", extracted_store, business_name, as_of)
+        elif n == "C7":
+            if extracted_store is None:
+                raise SystemExit("C7 needs extracted records: run evaluation/extract_bundle.py first")
+            from cashbooks.configs.c7_graph import C7Config  # needs the "agents" extra
+            out[n] = C7Config("C7", extracted_store, business_name, as_of)  # model_spec follows the run's client
         else:
             raise SystemExit(f"unknown configuration {n}")
     for cfg in out.values():
