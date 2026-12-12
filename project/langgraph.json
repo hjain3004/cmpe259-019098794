@@ -1,0 +1,7 @@
+{
+  "dependencies": ["./code"],
+  "graphs": {
+    "c7": "./code/src/cashbooks/studio.py:graph"
+  },
+  "env": "./code/.env"
+}

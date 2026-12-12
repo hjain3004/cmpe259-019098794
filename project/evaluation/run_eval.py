@@ -18,6 +18,7 @@ Writes evaluation/results/<run id>/:
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import sqlite3
 import subprocess
@@ -42,6 +43,7 @@ from cashbooks.scoring import SCORER_VERSION, score_turn, write_log, write_run_o
 from cashbooks.store.db import Store
 from cashbooks.store.load_gold import load_gold
 from cashbooks.evaluation_resume import prepare_resume
+from cashbooks.tracing import turn_trace
 
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -86,6 +88,9 @@ def main(argv: list[str] | None = None) -> int:
         help="optional versioned evaluation spec YAML (e.g. evaluation/specs_v3_1/amount_semantics_overrides.yaml); omit for legacy strict_historical policy",
     )
     ap.add_argument("--out", type=Path, help="results folder (default evaluation/results/<timestamp>)")
+    ap.add_argument("--prompt", default=PROMPT_VERSION, help=f"system prompt version (default {PROMPT_VERSION})")
+    ap.add_argument("--no-safety-floor", action="store_true", help="skip the post-processing safety floor (before condition)")
+    ap.add_argument("--no-document-marking", action="store_true", help="do not wrap document text in <document_text> (before condition)")
     a = ap.parse_args(argv)
 
     qpath = a.queries_file or (PROJECT / "evaluation" / "queries.yaml")
@@ -114,12 +119,17 @@ def main(argv: list[str] | None = None) -> int:
         conn = sqlite3.connect(str(xdb))
         conn.row_factory = sqlite3.Row
         extracted = Store(conn, biz["business_id"])
+    prompt_version = a.prompt
+    opts = {"prompt_version": prompt_version} if prompt_version != PROMPT_VERSION else {}
+    opts |= {"safety_floor": False} if a.no_safety_floor else {}
+    opts |= {"document_marking": False} if a.no_document_marking else {}
+    builder = functools.partial(build_configs, **opts) if opts else build_configs
     if "C7" in a.configs:
         llm = make_llm(a.llm, a.model)
         c7_model_spec = model_spec_for(a.llm, llm.model)
-        configs = build_with_model(build_configs, (a.bundle, gold_store, extracted, biz["name"], as_of, a.configs), c7_model_spec)
+        configs = build_with_model(builder, (a.bundle, gold_store, extracted, biz["name"], as_of, a.configs), c7_model_spec)
     else:
-        configs = build_configs(a.bundle, gold_store, extracted, biz["name"], as_of, a.configs)
+        configs = builder(a.bundle, gold_store, extracted, biz["name"], as_of, a.configs)
         llm = make_llm(a.llm, a.model)
 
     run_id = datetime.now().strftime("%Y%m%d-%H%M%S") + f"-{a.bundle.name}-{llm.model}"
@@ -129,7 +139,7 @@ def main(argv: list[str] | None = None) -> int:
         run_id = stable_run_id(out, run_id, c7_model_spec)
     commit = git_commit()
     existing, expected_rows = prepare_resume(out, a.bundle, qpath, gold_path, a.eval_spec,
-                                             a.configs, llm.model, convs, PROMPT_VERSION)
+                                             a.configs, llm.model, convs, prompt_version)
     if set(existing) == expected_rows and all((out / f).exists() for f in ("summary.json", "summary.md", "course.csv", "metadata.json")):
         print(f"already complete: {out}")
         return 0
@@ -156,7 +166,8 @@ def main(argv: list[str] | None = None) -> int:
                         prior_checkpoint = next((item.get("checkpoint") for item in prior.context
                                                  if isinstance(item, dict) and "checkpoint" in item), None)
                     prior_text = prior.scores.get("normalized_response", prior.raw_response)
-                    pp = postprocess(prior_text, cfg.known, default_as_of=as_of) if prior_text else None
+                    pp = postprocess(prior_text, cfg.known, default_as_of=as_of, question=t_text, floor=getattr(cfg, "safety_floor", None),
+                                     previous_question=history[-1].user if history else None) if prior_text else None
                     resp = pp.response if pp else None
                     if turn.scored:
                         rows.append(prior)
@@ -165,10 +176,14 @@ def main(argv: list[str] | None = None) -> int:
                 thread_id = f"{run_id}:{conv.id}" if cname == "C7" else None
                 if thread_id:
                     restore_thread(cfg, history, thread_id, prior_checkpoint)
-                o = cfg.answer(llm, history, t_text, thread_id=thread_id) if thread_id else cfg.answer(llm, history, t_text)
+                with turn_trace(cname, question=t_text, bundle=a.bundle.name, run_id=run_id, query_id=conv.id,
+                                turn_index=ti, prompt_version=prompt_version, thread_id=thread_id) as traced:
+                    o = cfg.answer(llm, history, t_text, thread_id=thread_id) if thread_id else cfg.answer(llm, history, t_text)
+                    traced.record(o)
                 text = o.result.text
                 raw = o.result.raw_text if o.result.raw_text is not None else text
-                pp = postprocess(text, o.known_evidence, default_as_of=as_of) if text else None
+                pp = postprocess(text, o.known_evidence, default_as_of=as_of, question=t_text, floor=getattr(cfg, "safety_floor", None),
+                                 previous_question=history[-1].user if history else None) if text else None
                 resp = pp.response if pp else None
                 notes = []
                 if o.result.error:
@@ -189,7 +204,7 @@ def main(argv: list[str] | None = None) -> int:
                 row = LogRow(
                     query_id=conv.id, turn_index=ti, turn_text=t_text, scenario=a.bundle.name,
                     business_type=biz.get("type", ""), split="dev", configuration=cname,
-                    model_version=llm.model, prompt_version=PROMPT_VERSION, code_commit=commit,
+                    model_version=llm.model, prompt_version=prompt_version, code_commit=commit,
                     context=recorded_context(o.context, thread_id, capture_checkpoint(cfg, thread_id)) if thread_id else o.context,
                     raw_response=raw, parsed_ok=resp is not None, expected=turn.expected,
                     success=success, scores=scores, notes="; ".join(notes),
@@ -205,7 +220,7 @@ def main(argv: list[str] | None = None) -> int:
 
     qlabels = {c.id: list(c.labels) for c in suite.conversations}
     lines = write_run_outputs(rows, out, run_id, llm.model, commit, str(a.bundle), [c.id for c in convs],
-                              sum(1 for c in convs for t in c.turns if t.scored), PROMPT_VERSION,
+                              sum(1 for c in convs for t in c.turns if t.scored), prompt_version,
                               query_labels=qlabels)
     metadata = build_run_metadata(
         project_root=PROJECT,
@@ -214,7 +229,7 @@ def main(argv: list[str] | None = None) -> int:
         queries_path=qpath,
         gold_path=gold_path,
         model_version=llm.model,
-        prompt_version=PROMPT_VERSION,
+        prompt_version=prompt_version,
         loaded_spec=eval_spec,
         rows=rows,
     )

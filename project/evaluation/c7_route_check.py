@@ -8,7 +8,8 @@ compared with the gold answer type:
     over-clarification   code asked which bill, gold is not CLARIFY
     false abstention     code said "not found", gold is not ABSTAIN
     left to the model    gold is CLARIFY or ABSTAIN and the turn reached the model (not an error)
-    missed pointing word gold is CLARIFY and the turn reached the model although it points at something
+    unresolved CLARIFY to model
+                         gold is CLARIFY and the turn reached the model although it points at something
                          ("them", "it", "this bill") with no vendor or bill named, no focus and no
                          earlier list (part of "left to the model")
 
@@ -16,7 +17,7 @@ The model step is replaced by a replay. A follow-up needs the focus and list lef
 by earlier replies, so it is checked only when a log holds C3's reply and tool
 calls for the earlier turns; otherwise it is counted as unchecked.
 
-Exit status 1 if there is any over-clarification or false abstention.
+Exit status 1 if there is any over-clarification, false abstention or missed pointing word.
 """
 
 from __future__ import annotations
@@ -44,10 +45,12 @@ from cashbooks.tools.registry import run_tool  # noqa: E402
 # Development data only. A held-out bundle must never be added here.
 BUNDLES = ("data/dev/cafe_01", "data/dev/plumbing_01", "data/test/landscaping_01")
 CAFE_LOG = PROJECT / "evaluation/results/20261208-091052-cafe_01-claude-haiku-5-5/log.jsonl"
+PLUMBING_LOG = PROJECT / "evaluation/results/20261208-100243-plumbing_01-claude-haiku-5-5/log.jsonl"
+LANDSCAPING_LOG = PROJECT / "evaluation/results/20261208-100948-landscaping_01-claude-haiku-5-5/log.jsonl"
 REPLAY = "replay"
 LIST_TOOLS = ("list_open_bills", "sum_amount_due")
 COLUMNS = ("turns", "checked", "code CLARIFY", "over-clarification", "code not_found",
-           "false abstention", "left to the model", "missed pointing word", "unchecked")
+           "false abstention", "left to the model", "unresolved CLARIFY to model", "unchecked")
 # Written separately from the patterns in c7_graph.py, so that a gap there shows up here.
 POINTING = re.compile(r"\b(?:them|they|it|(?:this|that|these|those)(?:\s+(?:ones?|bills?|invoices?|vendors?|suppliers?))?)\b",
                       re.I)
@@ -81,9 +84,10 @@ def read_log(path: Path | None) -> dict[tuple[str, int], dict]:
 def unresolved_pointing_word(config: C7Config, thread_id: str, text: str) -> bool:
     """Whether `text` points at something that neither it nor the thread so far identifies."""
     before = config.graph.get_state(config._thread(thread_id)).values
+    known_vendors, missing_vendors = config.records.vendors_in(text)
     return bool(POINTING.search(text)) and not (
         before.get("focus") or before.get("last_list")
-        or config.records.numbers_in(text) or config.records.vendors_in(text)[0])
+        or config.records.numbers_in(text) or known_vendors or missing_vendors)
 
 
 def check_bundle(bundle: Path, suite: QuerySuite, logged: dict) -> tuple[dict, list[str], list[str]]:
@@ -139,7 +143,7 @@ def check_bundle(bundle: Path, suite: QuerySuite, logged: dict) -> tuple[dict, l
             elif expected in ("CLARIFY", "ABSTAIN"):
                 counts["left to the model"] += 1
                 missed = expected == "CLARIFY" and unresolved
-                counts["missed pointing word"] += missed
+                counts["unresolved CLARIFY to model"] += missed
                 notes.append(f"left to the model   {where}" + ("  (missed pointing word)" if missed else ""))
             # A reply built by code is known. A model reply is known only if it was logged.
             state_known = "agent" not in path or replay.row is not None
@@ -150,17 +154,23 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--cafe-log", type=Path, default=CAFE_LOG,
                         help="evaluation log with C3 rows for the cafe follow-ups")
+    parser.add_argument("--plumbing-log", type=Path, default=PLUMBING_LOG,
+                        help="evaluation log with C3 rows for the plumbing follow-ups")
+    parser.add_argument("--landscaping-log", type=Path, default=LANDSCAPING_LOG,
+                        help="evaluation log with C3 rows for the landscaping follow-ups")
     args = parser.parse_args(argv)
     suite = QuerySuite.model_validate(yaml.safe_load((PROJECT / "evaluation/queries.yaml").read_text("utf-8")))
 
     total = dict.fromkeys(COLUMNS, 0)
     table = []
     details = []
+    logs = {"cafe_01": args.cafe_log, "plumbing_01": args.plumbing_log,
+            "landscaping_01": args.landscaping_log}
     for name in BUNDLES:
         bundle = PROJECT / name
-        logged = read_log(args.cafe_log) if bundle.name == "cafe_01" else {}
-        if bundle.name == "cafe_01" and not logged:
-            print(f"no C3 rows in {args.cafe_log}; cafe follow-ups are unchecked", file=sys.stderr)
+        logged = read_log(logs[bundle.name])
+        if not logged:
+            print(f"no C3 rows in {logs[bundle.name]}; {bundle.name} follow-ups are unchecked", file=sys.stderr)
         counts, errors, notes = check_bundle(bundle, suite, logged)
         table.append((bundle.name, counts))
         total = {k: total[k] + counts[k] for k in COLUMNS}
@@ -174,7 +184,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"\n{name}")
         for line in errors + notes:
             print(f"  {line}")
-    return 1 if total["over-clarification"] or total["false abstention"] else 0
+    return int(bool(total["over-clarification"] or total["false abstention"]
+                    or total["unresolved CLARIFY to model"]))
 
 
 if __name__ == "__main__":

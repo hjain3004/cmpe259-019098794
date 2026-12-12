@@ -36,5 +36,8 @@ project/demo/sessions/*
 # Local session configuration
 .claude/
 
+# LangGraph Studio server state (langgraph dev, see project/docs/langsmith.md)
+.langgraph_api/
+
 # Small derived records retained for offline reproducibility
 !project/data/**/extracted.sqlite

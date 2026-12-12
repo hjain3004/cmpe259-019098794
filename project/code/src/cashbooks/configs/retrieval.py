@@ -15,9 +15,11 @@ from rank_bm25 import BM25Okapi
 from cashbooks.ingest.bank_csv import read_bank_csv
 from cashbooks.ingest.bundle import read_messages, read_vendor_history
 from cashbooks.ingest.pdf_text import page_texts
+from cashbooks.marking import mark_chunk_text
 from cashbooks.normalize.fingerprint import mask_digits
 from cashbooks.store.db import Store
 from cashbooks.tools.status import compute_state
+from cashbooks.tracing import retriever_run
 
 _TOKEN = re.compile(r"[a-z0-9]+(?:[.\-/,][a-z0-9]+)*")
 MAX_WORDS = 300
@@ -134,16 +136,19 @@ class BM25Retriever:
         self.bm25 = BM25Okapi([tokenize(c.source + " " + c.text) for c in chunks])
 
     def search(self, query: str, k: int = 8) -> list[Chunk]:
-        scores = self.bm25.get_scores(tokenize(query))
-        order = sorted(range(len(self.chunks)), key=lambda i: (-scores[i], self.chunks[i].chunk_id))
-        return [self.chunks[i] for i in order[:k]]
+        with retriever_run(query, k) as run:  # a LangSmith "retriever" run when tracing is on, else nothing
+            scores = self.bm25.get_scores(tokenize(query))
+            order = sorted(range(len(self.chunks)), key=lambda i: (-scores[i], self.chunks[i].chunk_id))
+            found = [self.chunks[i] for i in order[:k]]
+            run.documents(found)
+            return found
 
     def search_conversation(self, user_turns: list[str], k: int = 8) -> list[Chunk]:
         return self.search(" ".join(user_turns[-3:]), k)
 
 
 def render_context(chunks: list[Chunk]) -> str:
-    return "\n\n".join(f"[{c.chunk_id}] {c.source}\n{c.text}" for c in chunks)
+    return "\n\n".join(f"[{c.chunk_id}] {c.source}\n{mark_chunk_text(c.chunk_id, c.source, c.text)}" for c in chunks)
 
 
 def recall_at_k(retrieved_ids: list[str], gold_ids: list[str]) -> float | None:

@@ -11,6 +11,7 @@ from typing import Callable
 from pydantic import ValidationError
 
 from cashbooks.contracts.tools import parse_tool_call
+from cashbooks.marking import mark_tool_result
 from cashbooks.store.db import Store
 from cashbooks.tools.bills import get_bill_status, list_open_bills
 from cashbooks.tools.errors import ToolError
@@ -41,6 +42,6 @@ def run_tool(store: Store, name: str, arguments: dict) -> str:
     if fn is None:
         return json.dumps({"error": f"tool {name!r} is not available yet"})
     try:
-        return fn(store, args).model_dump_json()
+        return mark_tool_result(fn(store, args).model_dump_json())  # memos and document quotes are wrapped
     except ToolError as e:
         return json.dumps({"error": str(e)})

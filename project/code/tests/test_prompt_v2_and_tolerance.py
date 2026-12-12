@@ -24,7 +24,7 @@ CAFE = PROJECT / "data" / "dev" / "cafe_01"
 
 
 def test_prompt_v2_and_v1_available():
-    assert PROMPT_VERSION == "answer_system_v3"
+    assert PROMPT_VERSION == "answer_system_v4"
     v1 = system_prompt("Ember & Oat Cafe", date(2026, 9, 24), tools=False, version="answer_system_v1")
     v2 = system_prompt("Ember & Oat Cafe", date(2026, 9, 24), tools=True, version="answer_system_v2")
     v3 = system_prompt("Ember & Oat Cafe", date(2026, 9, 24), tools=True)

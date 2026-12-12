@@ -35,6 +35,7 @@ from cashbooks.store.db import Store
 from cashbooks.store.load_gold import load_gold
 from cashbooks.tools.bills import get_bill_status, list_open_bills
 from cashbooks.tools.more import compare_vendor_payment_details
+from cashbooks.tracing import turn_trace
 
 PROJECT = Path(__file__).resolve().parents[4]
 PDF_DPI = 216  # >= 200 dpi (3x PDF 72-pt scale)
@@ -857,9 +858,9 @@ class DemoService:
                 from cashbooks.llm.claude import ClaudeLLM
                 c.session.llm = ClaudeLLM()
             if self._uses_c7(c):
-                return self._run_c7(c, sid, question=question.strip())
+                return self._traced(c, sid, question.strip(), lambda: self._run_c7(c, sid, question=question.strip()))
             previous_length = len(c.session.history)
-            result = c.session.ask(question.strip())
+            result = self._traced(c, sid, question.strip(), lambda: c.session.ask(question.strip()))
             if result.response is None:
                 # Invalid replies must not silently become conversational evidence.
                 del c.session.history[previous_length:]
@@ -872,6 +873,19 @@ class DemoService:
             return payload
         finally:
             c.lock.release()
+
+    def _traced(self, c, sid, question, answer):
+        """Run answer() as one LangSmith turn run, "<config> turn". Does nothing extra unless tracing is on."""
+        config = getattr(c.session, "config_name", None) or "demo"
+        with turn_trace(config, question=question, bundle=self.bundle.name, run_id="demo",
+                        turn_index=len(c.session.history), thread_id=sid if config == "C7" else None) as turn:
+            out = answer()
+            if isinstance(out, dict):
+                turn.end({k: out[k] for k in ("type", "kind", "answer", "question") if k in out})
+            else:
+                turn.end({"kind": out.answerability.value if out.answerability else "ERROR",
+                          "answer": mask_numbers(out.answer or "")})
+            return out
 
     def _uses_c7(self, conversation):
         return self.mode == "live" and getattr(conversation.session, "config_name", None) == "C7"
@@ -944,7 +958,7 @@ class DemoService:
                 raise ValueError("There is no clarification waiting for a choice.")
             if not isinstance(value, str) or (value not in c.pending_choices and value != _load_c7_cancel_value()):
                 raise ValueError("Choose one of the available options.")
-            return self._run_c7(c, sid, value=value)
+            return self._traced(c, sid, None, lambda: self._run_c7(c, sid, value=value))
         finally:
             c.lock.release()
 

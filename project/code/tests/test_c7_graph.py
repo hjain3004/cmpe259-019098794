@@ -18,7 +18,7 @@ from langchain_core.messages import HumanMessage, SystemMessage  # noqa: E402
 from langgraph.checkpoint.memory import InMemorySaver  # noqa: E402
 
 from cashbooks.configs.answer import Turn, build_configs, format_turn_assistant  # noqa: E402
-from cashbooks.configs.c7_graph import CANCEL_VALUE, C7Config  # noqa: E402
+from cashbooks.configs.c7_graph import CANCEL_VALUE, MAX_OPTIONS, C7Config  # noqa: E402
 from cashbooks.contracts.postprocess import postprocess  # noqa: E402
 from cashbooks.contracts.response import AssistantResponse  # noqa: E402
 from cashbooks.llm.base import ToolCall  # noqa: E402
@@ -224,6 +224,11 @@ def test_a_request_to_find_or_choose_bills_is_not_asked_back(question):
     ("When is it due?", "bill", ["GP-221", "GP-228", "NS-1062", "NS-1070", "BW-771"]),
     ("Do I still owe anything on this bill?", "bill", ["GP-221", "BW-771"]),
     ("Which payments went to that one?", "bill", ["GP-221", "BW-771"]),
+    ("Please check them.", "vendor", ["Northside Supplies", "Greenway Produce"]),
+    ("Show me when it is due.", "bill", ["GP-221", "BW-771"]),
+    ("Check it.", "bill", ["GP-221", "BW-771"]),
+    ("Them?", "vendor", ["Northside Supplies", "Greenway Produce"]),
+    ("It?", "bill", ["GP-221", "BW-771"]),
 ])
 def test_a_pointing_word_with_nothing_to_refer_to_is_asked_about(question, kind, options):
     out = _ask(_c7(), question)
@@ -235,6 +240,29 @@ def test_a_pointing_word_with_nothing_to_refer_to_is_asked_about(question, kind,
     assert all(option in reply.clarifying_question for option in options)
 
 
+def test_a_single_candidate_is_confirmed_instead_of_guessed():
+    config = _c7()
+    config.records.bills = [config.bills["bill_GP-228"]]
+
+    out = _ask(config, "When is it due?")
+
+    assert _reply(out).answerability == "CLARIFY"
+    assert StubRunner.calls == []
+    pending = config.graph.get_state(config._thread("t")).values["pending_clarification"]
+    assert pending["options"] == [{"label": "GP-228 from Greenway Produce", "value": "bill_GP-228"}]
+    assert len(pending["options"]) <= MAX_OPTIONS
+
+
+@pytest.mark.parametrize("remembered", ["focus", "last_list"])
+def test_either_a_focus_or_an_earlier_list_prevents_first_turn_clarification(remembered):
+    config = _c7()
+    state = ({"focus": config._vendor_focus("v_greenway")} if remembered == "focus"
+             else {"last_list": ["GP-221", "GP-228"]})
+    config.graph.update_state(config._thread("t"), state)
+
+    assert _path(_ask(config, "How much do I owe them?")) == ["resolve", "agent", "update"]
+
+
 def test_a_pointing_word_after_a_list_uses_the_vendor_in_focus():
     config = _c7()
     _ask(config, "List my Greenway bills")
@@ -244,11 +272,23 @@ def test_a_pointing_word_after_a_list_uses_the_vendor_in_focus():
     assert _path(out) == ["resolve", "agent", "update"]
     state = config.graph.get_state(config._thread("t")).values
     assert state["focus"]["vendor"] == "Greenway Produce"
+    assert len(StubRunner.calls) == 2
+    assert any("GP-221" in note and "GP-228" in note for note in _notes(StubRunner.calls[-1]))
+
+
+def test_a_question_about_a_discrepancy_is_not_forced_to_choose_from_a_list():
+    config = _c7()
+    config.graph.update_state(config._thread("t"), {
+        "focus": None, "last_list": ["GP-221", "BW-771"],
+    })
+
+    assert _path(_ask(config, "Could it be a typo?")) == ["resolve", "agent", "update"]
 
 
 @pytest.mark.parametrize("question", [
     "Do I owe Greenway anything, and when did they last bill me?",
     "How much do I owe them for NS-1062?",
+    "Check it for Greenway.",
     "Is it possible to see last month's spending?",
     "Could it be a typo?",
     "If a supplier changes bank details, should I call them?",
@@ -298,6 +338,7 @@ def test_an_instruction_to_pay_is_not_asked_back(question):
     out = _ask(_c7(), question)  # nothing can be paid, whichever bill is meant
 
     assert _path(out) == ["resolve", "agent", "update"]
+    assert len(StubRunner.calls) == 1
 
 
 @pytest.mark.parametrize("question", ["Which one should I pay first?", "List my Greenway bills"])

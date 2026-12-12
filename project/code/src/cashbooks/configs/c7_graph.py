@@ -52,7 +52,6 @@ _MONTHS = ("january february march april may june july august september "
 
 # "the Greenway bill", "the Summit Brass one": the words between must all be the vendor's.
 _THE_X_ONE = re.compile(r"\bthe\s+([A-Za-z0-9&'’. -]{2,40}?)\s+(?:one|bill|invoice)\b", re.I)
-_POINTS_AT_ONE = re.compile(r"\b(?:it|its|that one|this one|that bill|this bill|that invoice|this invoice)\b", re.I)
 # One particular bill is meant, but nothing says which.
 _UNNAMED_BILL = re.compile(
     r"\b(?:this|that)\s+(?:one|bill|invoice)\b"
@@ -81,14 +80,15 @@ _PAY_ORDER = re.compile(
 )
 
 # A question may also refer to its subject only by a pointing word. "this bill" does so unless a bill
-# or vendor was mentioned before it. A bare pronoun does so only right after the opening of a question
-# ("how much do I owe them"); any other word before it may be what it stands for.
+# or vendor was mentioned before it. Bare pronouns may follow a question or request opening
+# ("how much do I owe them", "check it"); another subject before them may supply the referent.
 _POINTING_PHRASE = re.compile(r"\b(?:this|that)\s+(?:one|bill|invoice|(vendor|supplier))\b", re.I)
 _MENTIONED = re.compile(r"\b(?:bills?|invoices?|ones?|vendors?|suppliers?)\b", re.I)
 _PRONOUN = re.compile(
     r"^(?:(?:ok(?:ay)?|so|and|how|much|many|what|when|where|why|who|do|does|did|is|are|was|were|have|has|had|will"
     r"|should|can|i|we|still|already|ever|last|the|total|amount|balance|due|date|status|of|on|for|to|from|with"
-    r"|owe|owed|pay|paid|send|sent|get|got|receive|received|buy|bought|spend|spent)\b[\s,]*)+"
+    r"|owe|owed|pay|paid|send|sent|get|got|receive|received|buy|bought|spend|spent"
+    r"|please|show|find|check|review|tell|me|about|look|at)\b[\s,]*)*"
     r"\b(?:(them|they)|it)\b",
     re.I,
 )
@@ -217,23 +217,29 @@ class C7Config:
         focus = self._vendor_focus(vendor_id)
         return {"route": "agent", "focus": focus, "note": self._note(focus)}
 
-    def _ask_for_referent(self, kind: str) -> dict | None:
+    def _ask_for_referent(self, kind: str) -> dict:
         """Ask which open bill or which vendor a pointing word stands for."""
         open_ids = self._open_ids()
         open_bills = [b for b in self.records.bills if b.bill_id in open_ids]
-        if kind == "bill" and (decided := self._one_or_ask(open_bills)):
-            return decided
+        if kind == "bill" and 0 < len(open_bills) <= MAX_OPTIONS:
+            if len(open_bills) > 1:
+                return self._ask_which(open_bills)
+            option = self._option(open_bills[0])
+            return {"route": "clarify", "note": None, "pending_clarification": {
+                "question": f"Do you mean {option['label']}?",
+                "answer": "No bill has been identified in this conversation.", "options": [option]}}
         # Too many bills to list are narrowed down by vendor. Vendors with open bills come first.
         ids = list(dict.fromkeys(b.vendor_id for b in [*open_bills, *self.records.bills]
                                  if b.vendor_id in self.records.vendor_names))
-        if len(ids) < 2:
-            return self._about_vendor(ids[0]) if ids else None
+        ids = ids or list(self.records.vendor_names)
         offered = ids[:MAX_OPTIONS]
         names = [self._vendor_name(v) for v in offered]
         if len(ids) > len(offered):
             names.append("another one")
-        pending = {"question": f"Which vendor do you mean: {', '.join(names[:-1])} or {names[-1]}?",
-                   "answer": "More than one vendor could be the one you mean.",
+        question = (f"Which vendor do you mean: {', '.join(names[:-1])} or {names[-1]}?" if len(names) > 1
+                    else f"Do you mean {names[0]}?" if names else "Which vendor or bill do you mean?")
+        pending = {"question": question,
+                   "answer": "No vendor has been identified in this conversation.",
                    "options": [{"label": self._vendor_name(v), "value": v} for v in offered]}
         return {"route": "clarify", "pending_clarification": pending, "note": None}
 
@@ -312,7 +318,7 @@ class C7Config:
 
         # A short reply to the question we just asked.
         if pending and may_ask and len(question.split()) <= 10 and not question.rstrip().endswith("?"):
-            if pending["options"][0]["value"] not in self.bills:  # vendors were offered; a typed name is resolved below
+            if pending["options"] and pending["options"][0]["value"] not in self.bills:  # vendors were offered
                 for pattern, index in _ORDINALS:
                     if pattern.search(question) and index < len(pending["options"]):
                         return {**keep, **self._about_vendor(pending["options"][index]["value"])}
@@ -327,6 +333,11 @@ class C7Config:
         if found.route() == "not_found":
             reply = self.records.not_found_reply(found, self.as_of).model_dump_json()
             return {**keep, "route": "not_found", "last_result": {"text": reply}}
+
+        # No named or remembered referent: clarify before applying find/check routing.
+        if not (focus or shown or found.existing_numbers or found.known_vendors
+                or _PAY_ORDER.search(question)) and (kind := _points_at(question)):
+            return {**keep, **self._ask_for_referent(kind)}
 
         if found.existing_numbers:
             if len(found.existing_numbers) == 1 and (bills := self.by_number.get(found.existing_numbers[0])):
@@ -367,13 +378,8 @@ class C7Config:
         if ref.is_plural_displayed:
             return {**keep, "note": f"Conversation note: this question is about invoices {', '.join(shown)}."}
 
-        # Nothing named, in focus or listed: ask, even if the question is otherwise one for the model to look up.
-        if not (focus or shown or found.known_vendors or _PAY_ORDER.search(question)) and (kind := _points_at(question)):
-            if decided := self._ask_for_referent(kind):
-                return {**keep, **decided}
-
         has_bill = bool(focus and focus.get("invoice_number"))
-        if may_ask and _POINTS_AT_ONE.search(question) and len(shown) > 1 and not has_bill:
+        if may_ask and _points_at(question) == "bill" and len(shown) > 1 and not has_bill:
             if decided := self._one_or_ask([b for n in shown for b in self.by_number.get(n, [])]):
                 return {**keep, **decided}
         if may_ask and _UNNAMED_BILL.search(question) and not has_bill and not shown:

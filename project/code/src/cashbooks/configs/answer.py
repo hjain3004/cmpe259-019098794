@@ -17,15 +17,17 @@ from pathlib import Path
 
 from cashbooks.configs.dialogue_state import derive_dialogue_state, format_state_block, retrieval_query_terms
 from cashbooks.configs.retrieval import BM25Retriever, build_raw_chunks, build_record_chunks, render_context
-from cashbooks.contracts.postprocess import mask_numbers
+from cashbooks.contracts.postprocess import FLOOR_KINDS, FloorItem, SafetyFloor, mask_numbers
 from cashbooks.contracts.response import AssistantResponse
 from cashbooks.contracts.tools import tool_definitions
 from cashbooks.llm.base import LLM, LLMResult, Message, simplify_schema
+from cashbooks.marking import set_document_marking
 from cashbooks.store.db import Store
 from cashbooks.tools.registry import run_tool
 
 PROMPTS = Path(__file__).resolve().parents[4] / "prompts"
-PROMPT_VERSION = "answer_system_v3"
+PROMPT_VERSION = "answer_system_v4"
+_ACTIVE = {"prompt": PROMPT_VERSION}  # set by build_configs; read by every configuration
 K = 8          # chosen on the café development scenario (recall@8), then frozen
 MAX_TOOL_CALLS = 6
 
@@ -36,8 +38,12 @@ TOOL_GUIDE = (
 )
 
 
-def system_prompt(business_name: str, as_of: date, tools: bool, version: str = PROMPT_VERSION) -> str:
-    text = (PROMPTS / f"{version}.md").read_text()
+def active_prompt_version() -> str:
+    return _ACTIVE["prompt"]
+
+
+def system_prompt(business_name: str, as_of: date, tools: bool, version: str | None = None) -> str:
+    text = (PROMPTS / f"{version or _ACTIVE['prompt']}.md").read_text()
     kind = "tool results" if tools else "retrieved context"
     out = text.format(business_name=business_name, as_of=as_of.isoformat(), evidence_kind=kind)
     return out + (TOOL_GUIDE if tools else "")
@@ -152,8 +158,38 @@ class ToolConfig:
         return ConfigOutput(res, ctx, self.known)
 
 
+def build_safety_floor(store: Store, as_of: date) -> SafetyFloor:
+    """The bank-detail and total mismatches in the records, for the post-processing floor."""
+    from cashbooks.attention import find_attention_items
+    from cashbooks.tools.errors import ToolError
+    names: dict[str, tuple[str, ...]] = {}
+    for v in store.vendors():
+        aliases = [a.alias for a in store.aliases() if a.vendor_id == v.vendor_id and a.verified]
+        names[v.vendor_id] = tuple(dict.fromkeys([v.canonical_name, *aliases]))
+    vendor_of = {b.invoice_number.upper(): b.vendor_id for b in store.bills()}
+    try:
+        found = find_attention_items(store, as_of)
+    except ToolError:  # the scanner cannot settle an invoice number two vendors share
+        return SafetyFloor([])
+    items = [
+        FloorItem(kind=i.kind, invoice_number=i.subject, vendor_names=names.get(vendor_of.get(i.subject.upper()), ()),
+                  description=mask_numbers(i.description), evidence_ids=tuple(i.evidence_ids))
+        for i in found if i.kind in FLOOR_KINDS
+    ]
+    return SafetyFloor(items)
+
+
 def build_configs(bundle: Path, gold_store: Store, extracted_store: Store | None, business_name: str,
-                  as_of: date, names: list[str]) -> dict:
+                  as_of: date, names: list[str], *, prompt_version: str = PROMPT_VERSION,
+                  safety_floor: bool = True, document_marking: bool = True) -> dict:
+    """Build the named configurations.
+
+    prompt_version, safety_floor and document_marking select the "before" condition
+    of the 11 Dec 2026 prompt-injection fix (answer_system_v3, no floor, no marking).
+    Each configuration carries `safety_floor` (a SafetyFloor or None) for postprocess.
+    """
+    _ACTIVE["prompt"] = prompt_version
+    set_document_marking(document_marking)
     out = {}
     for n in names:
         if n == "C0":
@@ -185,6 +221,8 @@ def build_configs(bundle: Path, gold_store: Store, extracted_store: Store | None
             out[n] = C7Config("C7", extracted_store, business_name, as_of)  # model_spec follows the run's client
         else:
             raise SystemExit(f"unknown configuration {n}")
+    floor = build_safety_floor(extracted_store or gold_store, as_of) if safety_floor else None
     for cfg in out.values():
         cfg.dialogue_store = extracted_store or gold_store
+        cfg.safety_floor = floor
     return out
